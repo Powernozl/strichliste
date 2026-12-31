@@ -1,7 +1,7 @@
 /* Service Worker: macht die App installierbar und offline nutzbar.
    App-Seite: erst Netz (immer aktuell), sonst Speicher.
    Symbole, Schriften, Firebase-Skripte: erst Speicher, sonst Netz. */
-const V = "strich-20261231-4";
+const V = "strich-20261231-5";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js",
