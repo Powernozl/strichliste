@@ -65,7 +65,7 @@ header h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;line-height:1.1;o
 .big b{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .nm{font-weight:700;font-size:18px;text-align:left;overflow-wrap:anywhere;min-height:32px}
 .seg{display:grid;grid-template-columns:1fr 1.15fr .9fr;gap:6px}
-.seg button{min-height:52px;border-radius:12px;background:#232c2a;font-weight:600;font-size:14px;padding:4px}
+.seg button{min-height:52px;border-radius:12px;background:#232c2a;font-weight:600;font-size:14px;line-height:1.2;padding:4px;overflow-wrap:anywhere;hyphens:auto}
 .seg button:hover:not(:disabled){background:#2d3835}
 .seg [aria-pressed=true]{color:#08110d!important}
 .seg [data-s=c][aria-pressed=true]{background:var(--l1)!important}.seg [data-s=r][aria-pressed=true]{background:var(--res)!important}.seg [data-s=s][aria-pressed=true]{background:var(--slip)!important}
@@ -84,6 +84,28 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <section id="today" aria-label="Heute"></section>
 <section id="tip" aria-label="Tipp des Tages"></section>
+
+<style>
+#free{padding:30px 0 28px;border-bottom:1px solid var(--line)}#free>p{margin:6px 0 16px;max-width:62ch}
+#free .two{margin:0}#free label,.fl{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
+.rng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.ln{display:flex;gap:8px;margin-bottom:14px}.ln .b{flex:none}
+#list{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}#list button{min-height:44px;padding:6px 14px;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--free);font-weight:600;font-size:15px}
+#why{padding:28px 0 48px;border-top:1px solid var(--line)}#why p{white-space:pre-line;font-size:20px;line-height:1.4;margin:8px 0 16px;max-width:52ch;overflow-wrap:anywhere}
+</style>
+<section id="free">
+ <h2 id="freeH">Social-Media-freie Tage</h2>
+ <p class="dim">Plane Tage ganz ohne Social Media ein. Sie haben im Raster einen rosa Ring. Schaffst du einen, zählen die drei Apps an diesem Tag als geschafft.</p>
+ <div class="two">
+  <div>
+   <div class="rng"><div><label for="fDate">Freier Tag</label><input type="date" id="fDate"></div><div><label for="fEnd">Bis (freiwillig)</label><input type="date" id="fEnd"></div></div>
+   <div class="ln"><button class="b main" id="fAdd" style="flex:1">Einplanen</button></div>
+   <label for="fEvery">Regelmäßig für die nächsten 12 Monate</label>
+   <div class="ln"><select id="fEvery"><option value="0">Jeden Montag</option><option value="1">Jeden Dienstag</option><option value="2">Jeden Mittwoch</option><option value="3">Jeden Donnerstag</option><option value="4">Jeden Freitag</option><option value="5">Jeden Samstag</option><option value="6">Jeden Sonntag</option><option value="m">Jeden 1. im Monat</option></select><button class="b" id="fSer">Planen</button></div>
+   <button class="b" id="fClr">Alle künftigen entfernen</button>
+  </div>
+  <div><span class="fl">Als Nächstes</span><div id="list"></div></div>
+ </div>
+</section>
 
 <style>
 .yr{padding:34px 0 26px;border-bottom:1px solid var(--line)}
@@ -117,27 +139,6 @@ button:disabled{opacity:.45;cursor:default}
 <section class="yr" id="yr-c"></section>
 <section class="yr" id="yr-d"></section>
 
-<style>
-#free{padding:34px 0}#free>p{margin:6px 0 16px;max-width:62ch}
-#free .two{margin:0}#free label,.fl{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
-.ln{display:flex;gap:8px;margin-bottom:14px}.ln .b{flex:none}
-#list{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}#list button{min-height:44px;padding:6px 14px;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--free);font-weight:600;font-size:15px}
-#why{padding:28px 0 48px;border-top:1px solid var(--line)}#why p{white-space:pre-line;font-size:20px;line-height:1.4;margin:8px 0 16px;max-width:52ch;overflow-wrap:anywhere}
-</style>
-<section id="free">
- <h2 id="freeH">Social-Media-freie Tage</h2>
- <p class="dim">Tage ganz ohne Social Media. Sie haben im Raster einen rosa Ring. Schaffst du einen, zählen die drei Apps an diesem Tag als geschafft.</p>
- <div class="two">
-  <div>
-   <label for="fDate">Einen Tag planen</label>
-   <div class="ln"><input type="date" id="fDate"><button class="b" id="fAdd">Planen</button></div>
-   <label for="fEvery">Regelmäßig für die nächsten 12 Monate</label>
-   <div class="ln"><select id="fEvery"><option value="0">Jeden Montag</option><option value="1">Jeden Dienstag</option><option value="2">Jeden Mittwoch</option><option value="3">Jeden Donnerstag</option><option value="4">Jeden Freitag</option><option value="5">Jeden Samstag</option><option value="6">Jeden Sonntag</option><option value="m">Jeden 1. im Monat</option></select><button class="b" id="fSer">Planen</button></div>
-   <button class="b" id="fClr">Alle künftigen entfernen</button>
-  </div>
-  <div><span class="fl">Als Nächstes</span><div id="list"></div></div>
- </div>
-</section>
 <style>
 .sec{padding:34px 0;border-top:1px solid var(--line)}.sec>p{margin:6px 0 18px;max-width:64ch}
 #bad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px 24px}
@@ -180,11 +181,11 @@ dialog::backdrop{background:#000b}
 <dialog id="party"><h2 id="paT"></h2><p id="paP"></p><button class="b main" id="paX">Weiter so</button></dialog>
 
 <dialog id="set" aria-labelledby="seT"><div class="dh"><h2 id="seT">Bearbeiten</h2><button class="b main" id="setX">Fertig</button></div>
-<label for="s-title">Name der App</label><input id="s-title" maxlength="40"><label for="s-start">Start der Strichliste</label><input id="s-start" type="date"><label for="s-showf">Social-Media-freie Tage</label><select id="s-showf"><option value="ja">Anzeigen</option><option value="nein">Ausblenden</option></select>
-<fieldset><legend>Skala 1</legend><label for="s-aname">Name</label><input id="s-aname" maxlength="40"><label for="s-agoal">Was zählt als geschafft?</label><input id="s-agoal" maxlength="120" placeholder="z. B. höchstens 20 Minuten am Tag"><label for="s-amin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-amin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-aw">Wenn es nicht klappt, heißt das</label><select id="s-aw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
-<fieldset><legend>Skala 2</legend><label for="s-bname">Name</label><input id="s-bname" maxlength="40"><label for="s-bgoal">Was zählt als geschafft?</label><input id="s-bgoal" maxlength="120" placeholder="z. B. App gar nicht geöffnet"><label for="s-bmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-bmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-bw">Wenn es nicht klappt, heißt das</label><select id="s-bw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
-<fieldset><legend>Skala 3</legend><label for="s-cname">Name</label><input id="s-cname" maxlength="40"><label for="s-cgoal">Was zählt als geschafft?</label><input id="s-cgoal" maxlength="120" placeholder="z. B. erst nach 18 Uhr"><label for="s-cmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-cmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-cw">Wenn es nicht klappt, heißt das</label><select id="s-cw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
-<fieldset><legend>Skala 4</legend><label for="s-dname">Name</label><input id="s-dname" maxlength="40"><label for="s-dgoal">Was zählt als geschafft?</label><input id="s-dgoal" maxlength="120"><label for="s-dmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-dmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-dw">Wenn es nicht klappt, heißt das</label><select id="s-dw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
+<label for="s-title">Name der App</label><input id="s-title" maxlength="40"><label for="s-start">Start der Strichliste</label><input id="s-start" type="date">
+<fieldset><legend>Skala 1</legend><label for="s-aname">Name</label><input id="s-aname" maxlength="40"><label for="s-agoal">Was zählt als geschafft?</label><input id="s-agoal" maxlength="120" placeholder="z. B. höchstens 20 Minuten am Tag"><label for="s-amin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-amin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-aw">Wenn es nicht klappt, heißt das</label><input id="s-aw" maxlength="18" placeholder="z. B. Ausnahme, Rückfall, Pause"></fieldset>
+<fieldset><legend>Skala 2</legend><label for="s-bname">Name</label><input id="s-bname" maxlength="40"><label for="s-bgoal">Was zählt als geschafft?</label><input id="s-bgoal" maxlength="120" placeholder="z. B. App gar nicht geöffnet"><label for="s-bmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-bmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-bw">Wenn es nicht klappt, heißt das</label><input id="s-bw" maxlength="18" placeholder="z. B. Ausnahme, Rückfall, Pause"></fieldset>
+<fieldset><legend>Skala 3</legend><label for="s-cname">Name</label><input id="s-cname" maxlength="40"><label for="s-cgoal">Was zählt als geschafft?</label><input id="s-cgoal" maxlength="120" placeholder="z. B. erst nach 18 Uhr"><label for="s-cmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-cmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-cw">Wenn es nicht klappt, heißt das</label><input id="s-cw" maxlength="18" placeholder="z. B. Ausnahme, Rückfall, Pause"></fieldset>
+<fieldset><legend>Skala 4</legend><label for="s-dname">Name</label><input id="s-dname" maxlength="40"><label for="s-dgoal">Was zählt als geschafft?</label><input id="s-dgoal" maxlength="120"><label for="s-dmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-dmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-dw">Wenn es nicht klappt, heißt das</label><input id="s-dw" maxlength="18" placeholder="z. B. Ausnahme, Rückfall, Pause"></fieldset>
 <fieldset><legend>Meine Belohnungen</legend><label for="s-rw0">Nach 1 Woche</label><input id="s-rw0" maxlength="80" placeholder="z. B. Kinoabend"><label for="s-rw1">Nach 1 Monat</label><input id="s-rw1" maxlength="80"><label for="s-rw2">Nach 3 Monaten</label><input id="s-rw2" maxlength="80"><label for="s-rw3">Nach 6 Monaten</label><input id="s-rw3" maxlength="80"><label for="s-rw4">Nach 12 Monaten</label><input id="s-rw4" maxlength="80"></fieldset>
 <fieldset><legend>Für schwache Momente</legend><label for="s-why">Warum ich das mache</label><textarea id="s-why" rows="3" maxlength="600"></textarea><label for="s-ideas">Was ich stattdessen tue (eine Idee pro Zeile)</label><textarea id="s-ideas" rows="4" maxlength="600"></textarea></fieldset>
 <fieldset><legend>Zugangscode</legend><label for="cOld">Bisheriger Code</label><input id="cOld" type="password" autocomplete="current-password"><label for="cNew">Neuer Code (mindestens 8 Zeichen)</label><input id="cNew" type="password" autocomplete="new-password"><div class="row" style="margin-top:10px"><button class="b" id="cSet">Code ändern</button><button class="b" id="acB">Dieses Gerät sperren</button></div><p id="cMsg" class="dim" role="status"></p></fieldset>
@@ -205,7 +206,7 @@ const P=p=>{const d=new Date(Y0);return Math.round((Date.UTC(d.getUTCFullYear()+
 const TIERS=[[7,'1 Woche'],[30,'1 Monat'],[90,'3 Monate'],[180,'6 Monate'],[365,'12 Monate']];
 const TRIG=['Langeweile','Müde','Stress','Gewohnheit','Warten','Einsam','Benachrichtigung','Prokrastination','Im Bett'];
 const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
-const DEF={title:'Weniger scrollen',start:'2026-12-30',showf:'ja',aw:'Ausnahme',bw:'Ausnahme',cw:'Rückfall',dw:'Ausnahme',dname:'Kein Handy/iPad im Bett',dgoal:'Handy und iPad bleiben aus dem Bett',dmin:'',aname:'App 1',agoal:'',amin:'',bname:'App 2',bgoal:'',bmin:'',cname:'App 3',cgoal:'',cmin:'',rw0:'',rw1:'',rw2:'',rw3:'',rw4:'',why:'',ideas:'Handy in ein anderes Zimmer legen\nKurz rausgehen\nZehn Seiten lesen\nJemanden anrufen'};
+const DEF={title:'Weniger scrollen',start:'2026-12-30',aw:'Ausnahme',bw:'Ausnahme',cw:'Rückfall',dw:'Ausnahme',dname:'Kein Handy/iPad im Bett',dgoal:'Handy und iPad bleiben aus dem Bett',dmin:'',aname:'App 1',agoal:'',amin:'',bname:'App 2',bgoal:'',bmin:'',cname:'App 3',cgoal:'',cmin:'',rw0:'',rw1:'',rw2:'',rw3:'',rw4:'',why:'',ideas:'Handy in ein anderes Zimmer legen\nKurz rausgehen\nZehn Seiten lesen\nJemanden anrufen'};
 const date=i=>new Date(Y0+i*DAY),fmt=(i,o)=>date(i).toLocaleDateString('de-DE',{timeZone:'UTC',...o});
 const long=i=>fmt(i,{weekday:'long',day:'numeric',month:'long'}),short=i=>fmt(i,{weekday:'short',day:'numeric',month:'short'});
 const tIdx=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Y0)/DAY)};
@@ -219,7 +220,7 @@ const doc=id=>({...(base[id]||{}),...(pend[id]||{})});
 const status=t=>{$('stat').textContent=t};
 let view={cfg:{}};const sync=()=>{view={cfg:{}};for(const d of new Set([...Object.keys(base),...Object.keys(pend)]))view[d]=doc(d);
  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(view.cfg.start||DEF.start);Y0=m&&+m[1]>2000&&+m[1]<2100?Date.UTC(+m[1],m[2]-1,+m[3]):Date.UTC(2026,11,30);OFF=(new Date(Y0).getUTCDay()+6)%7;T=tIdx();N=P(pageOf(Math.max(T,0))+2)};sync();
-const cfg=()=>{const c=demo?{...view.cfg,...{}}:view.cfg,o={};for(const k in DEF)o[k]=c[k]??DEF[k];o.aname=o.aname||'App 1';o.bname=o.bname||'App 2';o.cname=o.cname||'App 3';o.dname=o.dname||DEF.dname;for(const k of KS)if(o[k+'w']!=='Rückfall')o[k+'w']='Ausnahme';o.title=o.title||DEF.title;return o};
+const cfg=()=>{const c=demo?{...view.cfg,...{}}:view.cfg,o={};for(const k in DEF)o[k]=c[k]??DEF[k];o.aname=o.aname||'App 1';o.bname=o.bname||'App 2';o.cname=o.cname||'App 3';o.dname=o.dname||DEF.dname;for(const k of KS)o[k+'w']=String(o[k+'w']).trim()||'Ausnahme';o.title=o.title||DEF.title;return o};
 const key=(i,k)=>{const d=date(i),y=d.getUTCFullYear();return['m'+(y===2027?'':y+'-')+String(d.getUTCMonth()+1).padStart(2,'0'),String(d.getUTCDate()).padStart(2,'0')+k]};
 const get=(i,k)=>{if(demo)return demo[k][i]||null;const[m,f]=key(i,k);return view[m]?.[f]||null};
 const st=(i,k)=>{const v=get(i,k);return v&&'crs'.includes(v.s)?v.s:''};
@@ -289,10 +290,10 @@ function drawTip(A){const sum={};for(const k of KS)for(const t in A[k].trig)sum[
  const n=Math.abs(T)+tipOff,fit=top?TIPS.filter(t=>t.t.includes(top)):[],own=fit.length&&n%2===0,L=own?fit:TIPS,t=L[(own?n/2:n)%L.length],on=tacs().includes(t.id);
  $('tip').innerHTML=`<span>${own?'Passt zu deinem häufigsten Auslöser: '+top:'Tipp des Tages'}</span><h2>${t.h}</h2><p>${t.p}</p><p class="src">${src(t)}</p><div class="row"><button class="b" id="tipT" data-tac="${t.id}" aria-pressed="${on}">${on?'Übernommen':'Das probiere ich'}</button><button class="b alt" id="tipN">Nächster Tipp</button></div>`}
 function tac(id){if(demo)return toast('Im Beispieljahr kannst du nichts ändern.');if(!ready)return toast('Einen Moment, deine Daten laden noch.');const l=tacs(),on=l.includes(id);put('cfg',{tac:on?l.filter(x=>x!==id):[...l,id]});render();toast(on?'Entfernt':'Übernommen. Du siehst es bei „Drang gerade?“ wieder.')}
-function badges(A){const o=KS.map(k=>A[k]),sum=f=>o.reduce((a,x)=>a+x[f],0),max=f=>Math.max(...o.map(x=>x[f]));let full=0,cb=0;
- for(let i=0;i<N;i++){if(KS.every(k=>'cr'.includes(st(i,k)||'-')))full++}
+function badges(A){const o=KS.map(k=>A[k]),sum=f=>o.reduce((a,x)=>a+x[f],0),max=f=>Math.max(...o.map(x=>x[f]));let full=0,fd=0,we=0,cb=0;
+ for(let i=0;i<N;i++){if(KS.every(k=>'cr'.includes(st(i,k)||'-')))full++;if(fr(i)==='d'){fd++;if(wd(i)===6&&i>0&&fr(i-1)==='d')we++}}
  for(const k of KS){let s=0,r=0;for(let i=0;i<N;i++){const x=st(i,k);if(x==='s'){s=1;r=0}else if(x&&s)cb=Math.max(cb,++r)}}
- return[['Erster Schritt','Ein geschaffter Tag',sum('clean'),1],['Volles Haus','Alle Skalen an einem Tag',full,1],['Perfekte Woche','7 Tage mit allen Skalen',full,7],['Wellenreiter','10-mal widerstanden',sum('res'),10],['Sturmfest','50-mal widerstanden',sum('res'),50],['Ehrlich','Einen Tag eingetragen, der nicht geklappt hat',sum('slip'),1],['Comeback','7 Tage Serie nach einem Neustart',cb,7],['Gute Nacht','7 Tage Serie bei Skala 4',A.d.best,7],['Tiefschlaf','30 Tage Serie bei Skala 4',A.d.best,30],['Hundert','100 geschaffte Tage auf einer Skala',max('clean'),100],['Mit Plan','3 Wenn-dann-Pläne',plans().length,3]].map(([h,p,n,g])=>({h,p,n:Math.min(n,g),g}))}
+ return[['Erster Schritt','Ein geschaffter Tag',sum('clean'),1],['Volles Haus','Alle Skalen an einem Tag',full,1],['Perfekte Woche','7 Tage mit allen Skalen',full,7],['Wellenreiter','10-mal widerstanden',sum('res'),10],['Sturmfest','50-mal widerstanden',sum('res'),50],['Ehrlich','Einen Tag eingetragen, der nicht geklappt hat',sum('slip'),1],['Comeback','7 Tage Serie nach einem Neustart',cb,7],['Funkstille','Ein Social-Media-freier Tag',fd,1],['Freies Wochenende','Samstag und Sonntag frei',we,1],['Offline-Profi','10 freie Tage',fd,10],['Gute Nacht','7 Tage Serie bei Skala 4',A.d.best,7],['Tiefschlaf','30 Tage Serie bei Skala 4',A.d.best,30],['Hundert','100 geschaffte Tage auf einer Skala',max('clean'),100],['Mit Plan','3 Wenn-dann-Pläne',plans().length,3]].map(([h,p,n,g])=>({h,p,n:Math.min(n,g),g}))}
 function drawMore(c,A){const B=badges(A);$('badH').textContent=`${B.filter(b=>b.n>=b.g).length} von ${B.length} Abzeichen`;
  $('bad').innerHTML=B.map(b=>`<div class="${b.n>=b.g?'ok':''}"><i style="--p:${b.n/b.g*100}%">${b.n>=b.g?'✓':b.n+'/'+b.g}</i><span><b>${b.h}</b>${b.p}</span></div>`).join('');
  $('plans').innerHTML=plans().map((p,n)=>`<li><span>Wenn ${esc(p.w)}, <b>dann ${esc(p.d)}</b></span><button class="b" data-del="${n}" aria-label="Plan löschen">Löschen</button></li>`).join('');
@@ -311,7 +312,7 @@ function change(list,msg){ // [tag, feld, wert]
 function mark(i,k,s){const cur=st(i,k),v=cur===s?null:{s,t:get(i,k)?.t||[]},l=[[i,k,v]];
  if(v&&s==='s'&&APPS.includes(k)&&'pd'.includes(fr(i)||'-'))l.push([i,'f',{s:'x'}]);
  const nm=cfg()[k+'name'];
- change(l,!v?'Eintrag entfernt':s==='c'?nm+': geschafft':s==='r'?nm+': widerstanden, zählt als geschafft':nm+': '+cfg()[k+'w']+' notiert');
+ change(l,!v?'Eintrag entfernt':s==='c'?nm+': geschafft':s==='r'?nm+': widerstanden, zählt als geschafft':nm+': '+cfg()[k+'w']+' eingetragen');
  return v}
 function free(i,s){const l=[[i,'f',s?{s}:null]];if(s==='d')for(const k of APPS)if(!st(i,k))l.push([i,k,{s:'c',t:[]}]);
  change(l,!s?'Freier Tag entfernt':s==='p'?'Freier Tag geplant: '+short(i):s==='d'?'Freier Tag geschafft':'Notiert. Der nächste freie Tag kommt.')}
@@ -322,7 +323,7 @@ function party(k,t){$('paT').textContent=t[1];$('paT').style.color=`var(--l${tie
 $('paX').onclick=()=>$('party').close();
 
 /* ---------- Anzeigen ---------- */
-const seg=(i,k,p)=>`<div class="seg">${[['c','Geschafft'],['r','Widerstanden'],['s',cfg()[k+'w']]].map(([s,l])=>`<button id="${p}-${k}-${s}" data-i="${i}" data-k="${k}" data-s="${s}" aria-pressed="${st(i,k)===s}" ${i<0||i>=N?'disabled':''}>${l}</button>`).join('')}</div>`;
+const seg=(i,k,p)=>`<div class="seg">${[['c','Geschafft'],['r','Widerstanden'],['s',esc(cfg()[k+'w'])]].map(([s,l])=>`<button id="${p}-${k}-${s}" data-i="${i}" data-k="${k}" data-s="${s}" aria-pressed="${st(i,k)===s}" ${i<0||i>=N?'disabled':''}>${l}</button>`).join('')}</div>`;
 const chips=(i,k)=>'rs'.includes(st(i,k)||'-')?`<div class="chips" aria-label="Auslöser"><span class="fl" style="width:100%;margin:0">Was war der Auslöser?</span>${TRIG.map((t,n)=>`<button id="tr-${k}-${n}" data-tr="${n}" data-i="${i}" data-k="${k}" aria-pressed="${(get(i,k).t||[]).includes(t)}">${t}</button>`).join('')}</div>`:'';
 function drawToday(c,A){const i=now(),pre=i<0,post=false,none=!demo&&KS.every(k=>!A[k].clean&&!A[k].slip),op=[...new Set(KS.flatMap(k=>A[k].open))].sort((x,y)=>x-y),f=pre||post?'':fr(i);
  const head=pre?`Start in ${tage(-i)}, am ${fmt(0,{day:'numeric',month:'long'})}`:long(i);
@@ -330,7 +331,7 @@ function drawToday(c,A){const i=now(),pre=i<0,post=false,none=!demo&&KS.every(k=
  <div class="tri">${KS.map(k=>{const o=A[k],lv=tier(o.run),nx=TIERS[lv],pv=lv?TIERS[lv-1][0]:0,col=o.run?`var(--l${lv})`:'var(--dim)';
   return`<div><div><button class="nm" data-ed="${k}name" id="tn-${k}">${esc(c[k+'name'])}</button><div class="big" ><b style="color:${col}">${o.run}</b><span>${o.run===1?'Tag':'Tage'} am Stück</span></div>
   <div class="bar"><i style="width:${nx?(o.run-pv)/(nx[0]-pv)*100:100}%;background:var(--l${Math.min(lv+1,5)})"></i></div><p class="nx dim">${nx?`Noch ${tage(nx[0]-o.run)} bis ${nx[1]}${c['rw'+lv]?'. Dann: '+esc(c['rw'+lv]):''}`:'Alle Stufen erreicht'}</p></div>${seg(i,k,'to')}</div>`}).join('')}</div>
- ${pre||post?'':`<div class="row" id="pled"><span>${get(i,'v')?'Vorsatz steht: Heute halte ich mich an meine Ziele.':'Nur heute zählt. Nimmst du es dir für heute vor?'}</span><button class="b ${get(i,'v')?'':'main'}" id="vow" aria-pressed="${!!get(i,'v')}">${get(i,'v')?'Zurücknehmen':'Ja, für heute'}</button></div>${c.showf==='nein'?'':`<div class="row" id="freeRow"><span>${f==='d'?'Heute ganz ohne Social Media. Stark.':f==='p'?'Heute ist ein geplanter freier Tag.':f==='x'?'Freier Tag nicht geklappt. Neuer Versuch, neuer Tag.':'Heute komplett ohne Social Media?'}</span><span class="row"><button class="b ${f==='d'?'on':''}" id="fr-d" data-f="d" data-i="${i}" aria-pressed="${f==='d'}">Freier Tag geschafft</button>${f==='p'?`<button class="b" id="fr-x" data-f="x" data-i="${i}">Nicht geklappt</button>`:''}</span></div>`}`}`}
+ ${pre||post?'':`<div class="row" id="pled"><span>${get(i,'v')?'Vorsatz steht: Heute halte ich mich an meine Ziele.':'Nur heute zählt. Nimmst du es dir für heute vor?'}</span><button class="b ${get(i,'v')?'':'main'}" id="vow" aria-pressed="${!!get(i,'v')}">${get(i,'v')?'Zurücknehmen':'Ja, für heute'}</button></div>${`<div class="row" id="freeRow"><span>${f==='d'?'Heute ganz ohne Social Media. Stark.':f==='p'?'Heute ist ein geplanter freier Tag.':f==='x'?'Freier Tag nicht geklappt. Neuer Versuch, neuer Tag.':'Heute komplett ohne Social Media?'}</span><span class="row"><button class="b ${f==='d'?'on':''}" id="fr-d" data-f="d" data-i="${i}" aria-pressed="${f==='d'}">Freier Tag geschafft</button>${f==='p'?`<button class="b" id="fr-x" data-f="x" data-i="${i}">Nicht geklappt</button>`:''}</span></div>`}`}`}
 let built='';
 function build(){const sig=Y0+':'+page;if(sig===built)return;built=sig;const a=P(page),z=P(page+1),o0=wd(a),cols=Math.ceil((o0+z-a)/7),n2=cols-27;
  const w=x=>`<div class="wd ${x}" aria-hidden="true"><i></i>${['Mo','','Mi','','Fr','','So'].map(t=>`<span>${t}</span>`).join('')}</div>`;
@@ -344,13 +345,13 @@ function build(){const sig=Y0+':'+page;if(sig===built)return;built=sig;const a=P
 const WORD={c:'geschafft',r:'widerstanden','':'offen'};
 function drawYear(k,c,o){const end=now(),pa=P(page),pz=P(page+1);$('yw-'+k).textContent=c[k+'w'];$('yn-'+k).textContent=c[k+'name'];$('yc-'+k).textContent=(o.clean===1?'1 geschaffter Tag':o.clean+' geschaffte Tage');
  $('yg-'+k).textContent=c[k+'goal']?'Ziel: '+c[k+'goal']:'';$('yg-'+k).hidden=!c[k+'goal'];
- for(let i=pa;i<pz;i++){const s=st(i,k),f=k==='d'||c.showf==='nein'?'':fr(i),e=$(`d-${k}-${i}`);let x='d';
+ for(let i=pa;i<pz;i++){const s=st(i,k),f=k==='d'?'':fr(i),e=$(`d-${k}-${i}`);let x='d';
   if(i<=end)x+=s==='c'?' c'+o.lv[i]:s?' '+s:' o';if(f==='p')x+=' p';if(f==='d')x+=' f';if(i===T&&!demo)x+=' t';
   if(e.className!==x)e.className=x;const l=short(i)+(i<=end?': '+(s==='s'?c[k+'w']:WORD[s]):'')+(f==='p'?', freier Tag geplant':f==='d'?', freier Tag':'');if(e.title!==l){e.title=l;e.setAttribute('aria-label',l)}}
  $(`d-${k}-${Math.min(Math.max(end,pa),pz-1)}`).tabIndex=0;
  $('ym-'+k).innerHTML=TIERS.map(([n,l],j)=>`<div class="${o.best>=n?'ok':''}"><i style="background:var(--l${j+1})"></i><b>${l}</b>${o.best>=n?'erreicht':'ab '+tage(n)}</div>`).join('');
  const min=Math.max(0,+c[k+'min']||0)*o.clean,tr=Object.entries(o.trig).sort((a,b)=>b[1]-a[1])[0],lg=o.clean+o.slip;
- $('yf-'+k).innerHTML=lg?`<span><b>${o.best}</b>längste Serie</span><span><b>${o.res}</b>mal widerstanden</span><span><b>${o.slip}</b>${c[k+'w']==='Rückfall'?(o.slip===1?'Rückfall':'Rückfälle'):(o.slip===1?'Ausnahme':'Ausnahmen')}</span><span><b>${Math.round(o.clean/lg*100)} %</b>der Tage geschafft</span>${min?`<span><b>${min<60?min+' Min.':Math.round(min/60)+' Std.'}</b>gewonnen</span>`:''}${tr?`<span><b>${tr[0]}</b>häufigster Auslöser</span>`:''}`:''}
+ $('yf-'+k).innerHTML=lg?`<span><b>${o.best}</b>längste Serie</span><span><b>${o.res}</b>mal widerstanden</span><span><b>${o.slip}</b>mal ${esc(c[k+'w'])}</span><span><b>${Math.round(o.clean/lg*100)} %</b>der Tage geschafft</span>${min?`<span><b>${min<60?min+' Min.':Math.round(min/60)+' Std.'}</b>gewonnen</span>`:''}${tr?`<span><b>${tr[0]}</b>häufigster Auslöser</span>`:''}`:''}
 function drawFree(){let d=0,p=[];for(let i=0;i<N;i++){const f=fr(i);if(f==='d')d++;if(f==='p'&&(i>=T||demo))p.push(i)}
  $('freeH').textContent=d?`${d} Social-Media-${d===1?'freier Tag':'freie Tage'} geschafft`:'Social-Media-freie Tage';
  $('list').innerHTML=p.length?p.slice(0,8).map(i=>`<button data-d="${i}">${short(i)}</button>`).join('')+(p.length>8?`<span class="dim" style="align-self:center">und ${p.length-8} weitere</span>`:''):'<span class="dim">Noch nichts geplant.</span>';$('fClr').hidden=!p.some(i=>i>T)}
@@ -359,11 +360,11 @@ function drawDay(){if(cur===null)return;const i=cur,c=cfg(),f=fr(i),fut=i>T;$('d
  const slip=!fut&&KS.filter(k=>st(i,k)==='s');let h='';
  if(slip&&slip.length)h+=`<p>${slip.map(k=>{const n=calc(k).clean;return!n?`${esc(c[k+'name'])}: Ehrlich eingetragen, das zählt.`:`${esc(c[k+'name'])}: Deine ${n===1?'1 geschaffter Tag bleibt':n+' geschafften Tage bleiben'}.`}).join(' ')} Nur die Serie beginnt neu, der nächste geschaffte Tag ist Tag 1.</p>`;
  if(!fut)h+=KS.map(k=>`<div class="blk"><div class="nm">${esc(c[k+'name'])}</div>${seg(i,k,'da')}${chips(i,k)}</div>`).join('');
- if(c.showf!=='nein')h+=`<div class="blk"><div class="nm">Social-Media-freier Tag</div><div class="row">${fut?`<button class="b" id="df-p" data-f="${f==='p'?'':'p'}" data-i="${i}">${f==='p'?'Planung entfernen':'Diesen Tag planen'}</button>`:`<button class="b ${f==='d'?'main':''}" id="df-d" data-f="${f==='d'?'':'d'}" data-i="${i}" aria-pressed="${f==='d'}">Geschafft</button>${f==='p'?`<button class="b" id="df-x" data-f="x" data-i="${i}">Nicht geklappt</button>`:''}`}</div></div>`;
+ h+=`<div class="blk"><div class="nm">Social-Media-freier Tag</div><div class="row">${fut?`<button class="b" id="df-p" data-f="${f==='p'?'':'p'}" data-i="${i}">${f==='p'?'Planung entfernen':'Diesen Tag planen'}</button>`:`<button class="b ${f==='d'?'main':''}" id="df-d" data-f="${f==='d'?'':'d'}" data-i="${i}" aria-pressed="${f==='d'}">Geschafft</button>${f==='p'?`<button class="b" id="df-x" data-f="x" data-i="${i}">Nicht geklappt</button>`:''}`}</div></div>`;
  const op=KS.flatMap(k=>calc(k).open).filter(x=>x!==i).sort((x,y)=>x-y)[0];
  if(op!==undefined&&!fut)h+=`<div class="blk"><button class="b" id="nxo" data-go="${op}">Weiter zu ${short(op)} (offen)</button></div>`;
  $('dayB').innerHTML=h}
-function render(){const id=document.activeElement?.id,c=cfg();if(P(page)>=N)page=0;build();$('free').hidden=c.showf==='nein';document.querySelectorAll('.fkey').forEach(e=>e.hidden=c.showf==='nein');$('fDate').min=iso(Math.max(0,T));$('fDate').max=iso(N-1);const A=all();
+function render(){const id=document.activeElement?.id,c=cfg();if(P(page)>=N)page=0;build();for(const f of['fDate','fEnd']){$(f).min=iso(Math.max(0,T));$(f).max=iso(N-1)}const A=all();
  $('title').textContent=c.title;$('demoBar').hidden=!demo;drawToday(c,A);drawTip(A);drawMore(c,A);for(const k of KS)drawYear(k,c,A[k]);drawFree();if($('day').open)drawDay();
  $('whyT').textContent=c.why||'Schreib hier deinen Grund auf. Du siehst ihn wieder, wenn du auf „Drang gerade?“ tippst.';$('whyT').className=c.why?'':'dim';
  if(!document.activeElement||document.activeElement===document.body||document.activeElement.tagName==='DIALOG')$(id)?.focus({preventScroll:true})}
@@ -379,7 +380,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('keydown',e=>{const d=e.target.dataset?.d;if(!e.target.classList?.contains('d'))return;const s={ArrowUp:-1,ArrowDown:1,ArrowLeft:-7,ArrowRight:7}[e.key],n=+d+s;if(s&&n>=P(page)&&n<P(page+1)){e.preventDefault();$(e.target.id.replace(/\d+$/,n)).focus()}});
 $('prev').onclick=()=>openDay(cur-1);$('next').onclick=()=>openDay(cur+1);$('dayX').onclick=()=>$('day').close();
 for(const q of document.querySelectorAll('dialog'))q.addEventListener('click',e=>{if(e.target===q&&q.id!=='login'){const r=q.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)q.close()}});
-$('fAdd').onclick=()=>{const v=$('fDate').value,i=v?Math.round((Date.parse(v+'T00:00:00Z')-Y0)/DAY):-1;if(!(i>=0&&i<N))return toast('Wähle einen Tag ab heute.');if(i<T)return openDay(i);free(i,'p')};
+const dayOf=v=>v?Math.round((Date.parse(v+'T00:00:00Z')-Y0)/DAY):NaN;
+$('fAdd').onclick=()=>{const a=dayOf($('fDate').value),e=$('fEnd').value,z=e?dayOf(e):a;if(!(a>=0&&a<N))return toast('Wähle zuerst einen Tag.');if(!(z>=a&&z<N))return toast('Das Ende muss nach dem Anfang liegen.');if(a===z&&a<T)return openDay(a);
+ const l=[];for(let i=Math.max(a,T,0);i<=z;i++)if(!fr(i))l.push([i,'f',{s:'p'}]);if(!l.length)return toast('Schon eingeplant.');change(l,l.length===1?'Freier Tag geplant: '+short(l[0][0]):l.length+' freie Tage geplant');$('fDate').value=$('fEnd').value=''};
 $('fSer').onclick=()=>{const v=$('fEvery').value,l=[];for(let i=Math.max(0,T+1);i<Math.min(N,T+366);i++)if(!fr(i)&&(v==='m'?date(i).getUTCDate()===1:wd(i)===+v))l.push([i,'f',{s:'p'}]);l.length?change(l,(l.length===1?'1 freier Tag':l.length+' freie Tage')+' geplant'):toast('Die sind schon alle geplant.')};
 $('fClr').onclick=()=>{const l=[];for(let i=Math.max(0,T+1);i<N;i++)if(fr(i)==='p')l.push([i,'f',null]);if(l.length)change(l,'Planung entfernt')};
 
@@ -425,7 +428,7 @@ $('instX').onclick=()=>{try{localStorage.setItem(KEY+':inst','1')}catch(e){}$('i
 if(/iPad|iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))showInst('Als App installieren: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.');
 
 /* Neue Version */
-const APPV='20261231-1';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const APPV='20261231-2';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const verCheck=async()=>{try{const r=await fetch('version.txt',{cache:'no-store'});if(r.ok){const v=(await r.text()).trim();$('upd').hidden=!v||v===APPV}}catch(e){}};
 $('upd').onclick=()=>{saveSet();location.reload()};setTimeout(verCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 
