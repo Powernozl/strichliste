@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Strichliste für weniger Social Media und kein Handy im Bett.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Strichliste">
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<title>Social-Media-Strichliste</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#0b0e0e;--card:#141918;--line:#26302d;--ink:#f3f7f5;--dim:#9fada8;--off:#1f2725;--open:#46524e;
+--l0:#2f6b57;--l1:#3fb36c;--l2:#a4efbb;--l3:#5cc4ff;--l4:#b993ff;--l5:#ffffff;--slip:#ff5747;--res:#ffc53d;--free:#ff7ac3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main,header{max-width:1180px;margin:auto;padding:0 max(16px,3vw)}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.15;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+.b{min-height:44px;padding:8px 16px;border-radius:12px;background:#232c2a;font-weight:600}
+.b:hover{background:#2d3835}.b.main{background:var(--ink);color:#0b0e0e}.b.main:hover{background:#d9e4df}
+:focus-visible{outline:2px solid var(--l3);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid #35423e;border-radius:12px;background:#0f1413;padding:10px 12px;font-size:16px}
+.dim{color:var(--dim)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lock header,.lock main,.lock #demoBar{display:none}
+</style>
+</head>
+<body class="lock">
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:18px 14px}
+header h1{font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
+#stat{font-size:13px}
+#demoBar{background:var(--l4);color:#160c29;font-weight:600}
+#demoBar div{max-width:1180px;margin:auto;padding:8px max(16px,3vw);display:flex;gap:12px;align-items:center;justify-content:space-between}
+#demoBar .b{background:#160c29;color:#fff}
+</style>
+<div id="demoBar" hidden><div><span>Beispieljahr. Nichts davon wird gespeichert.</span><button class="b" id="demoEnd">Zurück</button></div></div>
+<header>
+ <div><h1 id="title">Weniger scrollen</h1><span id="stat" class="dim" role="status">Lädt …</span></div>
+ <button class="b" id="openSet">Bearbeiten</button>
+</header>
+<main>
+<style>#inst{background:#1f2826;border-radius:16px;padding:14px 16px;margin-bottom:14px;justify-content:space-between}#inst span{flex:1 1 240px}
+#login form{display:grid;gap:10px}#login p{margin:0 0 14px}#lgErr{min-height:1.5em;color:var(--res)}#login .ln2{background:none;text-decoration:underline;min-height:44px;color:var(--dim)}
+#upd{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--l2);color:#08170e;z-index:8}</style>
+<div id="inst" class="row" hidden><span id="instT"></span><div class="row"><button class="b main" id="instB" hidden>Installieren</button><button class="b" id="instX">Ausblenden</button></div></div>
+<style>
+#today{background:var(--card);border-radius:22px;padding:clamp(16px,2.5vw,26px)}
+#today .top{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:18px}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr);gap:26px}}
+.big{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}
+.big b{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:18px;text-align:left;overflow-wrap:anywhere;min-height:32px}
+.seg{display:grid;grid-template-columns:1fr 1.15fr .9fr;gap:6px}
+.seg button{min-height:52px;border-radius:12px;background:#232c2a;font-weight:600;font-size:14px;padding:4px}
+.seg button:hover:not(:disabled){background:#2d3835}
+.seg [aria-pressed=true]{color:#08110d!important}
+.seg [data-s=c][aria-pressed=true]{background:var(--l1)!important}.seg [data-s=r][aria-pressed=true]{background:var(--res)!important}.seg [data-s=s][aria-pressed=true]{background:var(--slip)!important}
+button:disabled{opacity:.45;cursor:default}
+.bar{height:8px;border-radius:9px;background:var(--off);overflow:hidden;margin:0 0 6px}.bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+.nx{font-size:14px;margin-bottom:14px}
+#freeRow{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);justify-content:space-between}
+#freeRow .on{background:var(--free);color:#2b0519}
+.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(20px,4vw,48px);margin-top:18px}.tri .big b{font-size:52px}
+@media(max-width:640px){.tri{grid-template-columns:minmax(0,1fr)}}
+#nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:26px 0 0}#nav h2{font-size:20px}#nav .b{padding:8px 15px}#nav .row{flex:none;flex-wrap:nowrap}@media(max-width:640px){#nav h2{font-size:17px}}
+#pled{margin-top:16px;padding:12px 16px;border-radius:14px;background:#1f2826;justify-content:space-between}#pled span{flex:1 1 220px}
+#tip{margin-top:14px;border-radius:22px;background:var(--l2);color:#08170e;padding:clamp(16px,2.5vw,26px)}
+#tip h2{margin:4px 0 8px}#tip p{max-width:68ch}#tip .src{font-size:14px;margin-top:8px}#tip a{color:inherit}#tip .row{margin-top:14px}
+#tip .b{background:#08170e;color:#fff}#tip .b.alt{background:#7fd39a;color:#08170e}
+</style>
+<section id="today" aria-label="Heute"></section>
+<section id="tip" aria-label="Tipp des Tages"></section>
+
+<style>
+.yr{padding:34px 0 26px;border-bottom:1px solid var(--line)}
+.yh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.yh .nm{font-size:clamp(24px,4vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.yh span{font-weight:700;color:var(--dim);text-align:right;flex:none}
+.goal{color:var(--dim);margin:-8px 0 14px;overflow-wrap:anywhere}
+.map{display:flex;--g:3px;gap:var(--g)}
+.wd,.g{display:grid;grid-template-rows:18px repeat(7,auto);gap:var(--g)}
+.wd{grid-template-rows:18px repeat(7,1fr);font-size:13px;color:var(--dim);width:26px;flex:none;line-height:1}
+.wd span{align-self:center;height:0;display:flex;align-items:center}
+.g{grid-auto-flow:column}.g1{flex:27;grid-template-columns:repeat(27,minmax(0,1fr))}.g2{flex:var(--n);grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.g u{grid-row:1;text-decoration:none;font-size:13px;color:var(--dim);white-space:nowrap;line-height:1;overflow:visible;width:0}
+.w2{display:none}
+.d{aspect-ratio:1;border-radius:50%;background:var(--off);position:relative}
+.d.o{background:var(--open)}.d.c0{background:var(--l0)}.d.c1{background:var(--l1)}.d.c2{background:var(--l2)}.d.c3{background:var(--l3)}.d.c4{background:var(--l4)}.d.c5{background:var(--l5);box-shadow:0 0 7px #ffffffa0}
+.d.r{background:var(--res)}.d.s{background:var(--slip);border-radius:22%}
+.d.p{box-shadow:inset 0 0 0 2px var(--free)}.d.f{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--free)}
+.d.t{outline:2px solid var(--ink);outline-offset:1px}.d:hover{transform:scale(1.35);z-index:2}
+@media(max-width:700px){.map{flex-wrap:wrap;row-gap:14px}.g{flex:none!important;width:calc(100% - 26px - var(--g));grid-template-columns:repeat(27,minmax(0,1fr))!important}.w2{display:grid}}
+.mil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
+.mil div{font-size:14px;line-height:1.3;color:var(--dim)}.mil b{display:block;font-weight:600}.mil i{display:block;height:6px;border-radius:9px;margin-bottom:7px;opacity:.45}
+.mil .ok i{opacity:1}.mil .ok b{color:var(--ink)}
+@media(max-width:480px){.mil{gap:6px}.mil div{font-size:13px}}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--dim);margin-top:14px}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px}.facts b{color:var(--ink);font-size:20px;margin-right:6px}.facts span{color:var(--dim);font-size:15px}
+</style>
+<div id="nav"><h2 id="navT"></h2><div class="row"><button class="b" id="pgP" aria-label="12 Monate davor">‹</button><button class="b" id="pgN" aria-label="12 Monate danach">›</button></div></div>
+<section class="yr" id="yr-a"></section>
+<section class="yr" id="yr-b"></section>
+<section class="yr" id="yr-c"></section>
+<section class="yr" id="yr-d"></section>
+
+<style>
+#free{padding:34px 0}#free>p{margin:6px 0 16px;max-width:62ch}
+#free .two{margin:0}#free label,.fl{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
+.ln{display:flex;gap:8px;margin-bottom:14px}.ln .b{flex:none}
+#list{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}#list button{min-height:44px;padding:6px 14px;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--free);font-weight:600;font-size:15px}
+#why{padding:28px 0 48px;border-top:1px solid var(--line)}#why p{white-space:pre-line;font-size:20px;line-height:1.4;margin:8px 0 16px;max-width:52ch;overflow-wrap:anywhere}
+</style>
+<section id="free">
+ <h2 id="freeH">Social-Media-freie Tage</h2>
+ <p class="dim">Tage ganz ohne Social Media. Sie haben im Raster einen rosa Ring. Schaffst du einen, zählen die drei Apps an diesem Tag als geschafft.</p>
+ <div class="two">
+  <div>
+   <label for="fDate">Einen Tag planen</label>
+   <div class="ln"><input type="date" id="fDate"><button class="b" id="fAdd">Planen</button></div>
+   <label for="fEvery">Regelmäßig für die nächsten 12 Monate</label>
+   <div class="ln"><select id="fEvery"><option value="0">Jeden Montag</option><option value="1">Jeden Dienstag</option><option value="2">Jeden Mittwoch</option><option value="3">Jeden Donnerstag</option><option value="4">Jeden Freitag</option><option value="5">Jeden Samstag</option><option value="6">Jeden Sonntag</option><option value="m">Jeden 1. im Monat</option></select><button class="b" id="fSer">Planen</button></div>
+   <button class="b" id="fClr">Alle künftigen entfernen</button>
+  </div>
+  <div><span class="fl">Als Nächstes</span><div id="list"></div></div>
+ </div>
+</section>
+<style>
+.sec{padding:34px 0;border-top:1px solid var(--line)}.sec>p{margin:6px 0 18px;max-width:64ch}
+#bad{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px 24px}
+#bad div{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;font-size:14px;line-height:1.35;color:var(--dim)}#bad b{display:block;font-size:16px}
+#bad i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter,sans-serif;background:radial-gradient(closest-side,var(--bg) 82%,#0000 84%),conic-gradient(var(--l3) var(--p),var(--off) 0)}
+#bad .ok b{color:var(--ink)}#bad .ok i{background:var(--l3);color:#06151f;font-size:24px}
+#plans{list-style:none;padding:0;margin:0 0 16px}#plans li .b{flex:none}#plans li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end}.pf label{font-size:14px;color:var(--dim);display:block;margin-bottom:6px}@media(max-width:640px){.pf{grid-template-columns:minmax(0,1fr)}}
+.cat{font-size:18px;margin:22px 0 4px}details{border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
+details p{max-width:68ch;margin-bottom:8px}details .src{font-size:14px;color:var(--dim)}details a{color:var(--l3)}details .b{margin:4px 0 16px}summary em{font-style:normal;color:var(--l2);font-size:14px;margin-left:8px}
+</style>
+<section class="sec"><h2 id="badH">Abzeichen</h2><p class="dim">Sie zählen automatisch mit und bleiben, auch wenn eine Serie endet.</p><div id="bad"></div></section>
+<section class="sec"><h2>Wenn-dann-Pläne</h2><p class="dim">Leg vorher fest, was du in einer typischen Situation tust. Bei „Drang gerade?“ siehst du deine Pläne wieder.</p><ul id="plans"></ul>
+<div class="pf"><div><label for="pW">Wenn …</label><input id="pW" maxlength="120" placeholder="ich abends im Bett zum Handy greife"></div><div><label for="pD">dann …</label><input id="pD" maxlength="120" placeholder="lese ich zwei Seiten"></div><button class="b main" id="pAdd">Plan speichern</button></div></section>
+<section class="sec"><h2>Tipps gegen den Sog</h2><p class="dim">Aus Studien und Suchthilfe. Such dir ein oder zwei aus, statt alles auf einmal zu ändern.</p><div id="tips"></div></section>
+<section id="why"><h2>Warum ich das mache</h2><p id="whyT"></p><button class="b" id="whyE">Text ändern</button></section>
+</main>
+
+<style>
+dialog{border:0;border-radius:22px;background:#171d1c;color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow:auto}
+dialog::backdrop{background:#000b}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}.dh h2{flex:1;font-size:21px}
+.dh .b{padding:8px 13px}
+.blk{margin-top:18px}.blk .nm{margin-bottom:6px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:44px;padding:4px 13px;border-radius:22px;background:#232c2a;font-size:14px}.chips [aria-pressed=true]{background:var(--ink);color:#0b0e0e;font-weight:600}
+#set fieldset{border:0;border-top:1px solid var(--line);margin:18px 0 0;padding:14px 0 0}#set legend{font-weight:700;padding:0 8px 0 0}#set label{display:block;font-size:14px;color:var(--dim);margin:10px 0 5px}
+#urge{text-align:center}#ring{width:210px;margin:8px auto;display:block}#clock{font-size:46px;font-weight:800;letter-spacing:-.04em;fill:var(--ink)}
+#urge p{white-space:pre-line;margin:10px 0;overflow-wrap:anywhere}#urge .row{justify-content:center;margin-top:16px}
+#party{text-align:center;padding:44px 24px}#party h2{font-size:52px;font-weight:800;margin-bottom:12px}#party p{margin-bottom:22px}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#0b0e0e;border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:12px;align-items:center;font-weight:600;width:max-content;max-width:calc(100vw - 24px);z-index:9}
+#toast .b{background:#0b0e0e;color:#fff;flex:none}
+</style>
+<dialog id="day" aria-labelledby="dayT"><div class="dh"><button class="b" id="prev" aria-label="Tag davor">‹</button><h2 id="dayT"></h2><button class="b" id="next" aria-label="Tag danach">›</button><button class="b" id="dayX">Fertig</button></div><div id="dayB"></div></dialog>
+
+<dialog id="urge" aria-labelledby="urT"><h2 id="urT">Warte zehn Minuten</h2><p class="dim">Der Drang ist wie eine Welle: Er steigt, wird stark und ebbt wieder ab. Du musst nur zuschauen.</p>
+<svg id="ring" viewBox="0 0 200 200" role="timer" aria-label="Verbleibende Zeit"><circle cx="100" cy="100" r="88" fill="none" stroke="#28322f" stroke-width="12"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="#ffc53d" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 100 100)"/><text id="clock" x="100" y="116" text-anchor="middle">10:00</text></svg>
+<p id="urA" class="dim" aria-hidden="true"></p><p id="urW"></p><p id="urI" style="font-weight:600;font-size:18px"></p><button class="b" id="urN">Andere Idee</button>
+<div class="fl" style="margin-top:14px">Vorbei? Dann hast du widerstanden bei:</div><div class="row" id="urB" style="margin-top:8px"></div><div class="row"><button class="b" id="urX">Schließen</button></div></dialog>
+
+<dialog id="party"><h2 id="paT"></h2><p id="paP"></p><button class="b main" id="paX">Weiter so</button></dialog>
+
+<dialog id="set" aria-labelledby="seT"><div class="dh"><h2 id="seT">Bearbeiten</h2><button class="b main" id="setX">Fertig</button></div>
+<label for="s-title">Name der App</label><input id="s-title" maxlength="40"><label for="s-start">Start der Strichliste</label><input id="s-start" type="date"><label for="s-showf">Social-Media-freie Tage</label><select id="s-showf"><option value="ja">Anzeigen</option><option value="nein">Ausblenden</option></select>
+<fieldset><legend>Skala 1</legend><label for="s-aname">Name</label><input id="s-aname" maxlength="40"><label for="s-agoal">Was zählt als geschafft?</label><input id="s-agoal" maxlength="120" placeholder="z. B. höchstens 20 Minuten am Tag"><label for="s-amin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-amin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-aw">Wenn es nicht klappt, heißt das</label><select id="s-aw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
+<fieldset><legend>Skala 2</legend><label for="s-bname">Name</label><input id="s-bname" maxlength="40"><label for="s-bgoal">Was zählt als geschafft?</label><input id="s-bgoal" maxlength="120" placeholder="z. B. App gar nicht geöffnet"><label for="s-bmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-bmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-bw">Wenn es nicht klappt, heißt das</label><select id="s-bw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
+<fieldset><legend>Skala 3</legend><label for="s-cname">Name</label><input id="s-cname" maxlength="40"><label for="s-cgoal">Was zählt als geschafft?</label><input id="s-cgoal" maxlength="120" placeholder="z. B. erst nach 18 Uhr"><label for="s-cmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-cmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-cw">Wenn es nicht klappt, heißt das</label><select id="s-cw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
+<fieldset><legend>Skala 4</legend><label for="s-dname">Name</label><input id="s-dname" maxlength="40"><label for="s-dgoal">Was zählt als geschafft?</label><input id="s-dgoal" maxlength="120"><label for="s-dmin">Gesparte Minuten pro geschafftem Tag (freiwillig)</label><input id="s-dmin" type="number" inputmode="numeric" min="0" max="1440"><label for="s-dw">Wenn es nicht klappt, heißt das</label><select id="s-dw"><option>Ausnahme</option><option>Rückfall</option></select></fieldset>
+<fieldset><legend>Meine Belohnungen</legend><label for="s-rw0">Nach 1 Woche</label><input id="s-rw0" maxlength="80" placeholder="z. B. Kinoabend"><label for="s-rw1">Nach 1 Monat</label><input id="s-rw1" maxlength="80"><label for="s-rw2">Nach 3 Monaten</label><input id="s-rw2" maxlength="80"><label for="s-rw3">Nach 6 Monaten</label><input id="s-rw3" maxlength="80"><label for="s-rw4">Nach 12 Monaten</label><input id="s-rw4" maxlength="80"></fieldset>
+<fieldset><legend>Für schwache Momente</legend><label for="s-why">Warum ich das mache</label><textarea id="s-why" rows="3" maxlength="600"></textarea><label for="s-ideas">Was ich stattdessen tue (eine Idee pro Zeile)</label><textarea id="s-ideas" rows="4" maxlength="600"></textarea></fieldset>
+<fieldset><legend>Zugangscode</legend><label for="cOld">Bisheriger Code</label><input id="cOld" type="password" autocomplete="current-password"><label for="cNew">Neuer Code (mindestens 8 Zeichen)</label><input id="cNew" type="password" autocomplete="new-password"><div class="row" style="margin-top:10px"><button class="b" id="cSet">Code ändern</button><button class="b" id="acB">Dieses Gerät sperren</button></div><p id="cMsg" class="dim" role="status"></p></fieldset>
+<fieldset><legend>Backup</legend><div class="row"><button class="b" id="bkCopy">Backup kopieren</button><button class="b" id="bkSave">Als Datei sichern</button></div><label for="s-imp">Backup-Text einfügen</label><textarea id="s-imp" rows="2"></textarea><button class="b" id="bkLoad" style="margin-top:8px">Backup laden</button> <span id="bkMsg" class="dim" role="status"></span></fieldset>
+</dialog>
+<dialog id="login" aria-labelledby="lgT"><h2 id="lgT" style="margin-bottom:8px">Zugangscode</h2><p class="dim" id="lgI">Gib deinen Code ein. Das Gerät merkt ihn sich danach.</p>
+<form id="lgF"><input type="text" autocomplete="username" value="Strichliste" hidden><input id="lgP" type="password" autocomplete="current-password" placeholder="Code" aria-label="Code"><input id="lgP2" type="password" autocomplete="new-password" placeholder="Code wiederholen" aria-label="Code wiederholen" hidden><div id="lgErr" role="status"></div><button class="b main" id="lgIn">Öffnen</button><button class="ln2" type="button" id="lgNew">Erstes Mal: Code festlegen</button></form></dialog>
+<button class="b" id="upd" hidden>Neue Version, tippen zum Laden</button>
+<div id="toast" role="status" hidden><span id="toT"></span><button class="b" id="toU">Rückgängig</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KS=['a','b','c','d'],APPS=['a','b','c'],DAY=864e5;
+// Tag 0 ist der Starttag. Eine Seite des Rasters zeigt 12 Monate ab Start, N ist das Ende der übernächsten Seite.
+let Y0=Date.UTC(2026,11,30),N=731,OFF=2,page=0;
+const P=p=>{const d=new Date(Y0);return Math.round((Date.UTC(d.getUTCFullYear()+p,d.getUTCMonth(),d.getUTCDate())-Y0)/DAY)},pageOf=i=>{let p=0;while(P(p+1)<=i)p++;return p};
+const TIERS=[[7,'1 Woche'],[30,'1 Monat'],[90,'3 Monate'],[180,'6 Monate'],[365,'12 Monate']];
+const TRIG=['Langeweile','Müde','Stress','Gewohnheit','Warten','Einsam','Benachrichtigung','Prokrastination','Im Bett'];
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const DEF={title:'Weniger scrollen',start:'2026-12-30',showf:'ja',aw:'Ausnahme',bw:'Ausnahme',cw:'Rückfall',dw:'Ausnahme',dname:'Kein Handy/iPad im Bett',dgoal:'Handy und iPad bleiben aus dem Bett',dmin:'',aname:'App 1',agoal:'',amin:'',bname:'App 2',bgoal:'',bmin:'',cname:'App 3',cgoal:'',cmin:'',rw0:'',rw1:'',rw2:'',rw3:'',rw4:'',why:'',ideas:'Handy in ein anderes Zimmer legen\nKurz rausgehen\nZehn Seiten lesen\nJemanden anrufen'};
+const date=i=>new Date(Y0+i*DAY),fmt=(i,o)=>date(i).toLocaleDateString('de-DE',{timeZone:'UTC',...o});
+const long=i=>fmt(i,{weekday:'long',day:'numeric',month:'long'}),short=i=>fmt(i,{weekday:'short',day:'numeric',month:'short'});
+const tIdx=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Y0)/DAY)};
+const iso=i=>date(i).toISOString().slice(0,10),wd=i=>(i+OFF)%7,tage=n=>n+(n===1?' Tag':' Tage');
+
+/* ---------- Speicher: Claude-Datenbank, sonst dieses Gerät ---------- */
+const isDoc=d=>/^(cfg|m\d\d|m\d{4}-\d\d)$/.test(d); // m01 bis m12 ist 2027 (alte Daten), sonst mit Jahr
+let base={},pend={},exists={},busy={},store=null,ready=false,demo=null,T=tIdx();
+const KEY='strichliste2027';
+const doc=id=>({...(base[id]||{}),...(pend[id]||{})});
+const status=t=>{$('stat').textContent=t};
+let view={cfg:{}};const sync=()=>{view={cfg:{}};for(const d of new Set([...Object.keys(base),...Object.keys(pend)]))view[d]=doc(d);
+ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(view.cfg.start||DEF.start);Y0=m&&+m[1]>2000&&+m[1]<2100?Date.UTC(+m[1],m[2]-1,+m[3]):Date.UTC(2026,11,30);OFF=(new Date(Y0).getUTCDay()+6)%7;T=tIdx();N=P(pageOf(Math.max(T,0))+2)};sync();
+const cfg=()=>{const c=demo?{...view.cfg,...{}}:view.cfg,o={};for(const k in DEF)o[k]=c[k]??DEF[k];o.aname=o.aname||'App 1';o.bname=o.bname||'App 2';o.cname=o.cname||'App 3';o.dname=o.dname||DEF.dname;for(const k of KS)if(o[k+'w']!=='Rückfall')o[k+'w']='Ausnahme';o.title=o.title||DEF.title;return o};
+const key=(i,k)=>{const d=date(i),y=d.getUTCFullYear();return['m'+(y===2027?'':y+'-')+String(d.getUTCMonth()+1).padStart(2,'0'),String(d.getUTCDate()).padStart(2,'0')+k]};
+const get=(i,k)=>{if(demo)return demo[k][i]||null;const[m,f]=key(i,k);return view[m]?.[f]||null};
+const st=(i,k)=>{const v=get(i,k);return v&&'crs'.includes(v.s)?v.s:''};
+const fr=i=>{const v=get(i,'f');return v&&'pdx'.includes(v.s)?v.s:''};
+
+function put(id,patch){pend[id]={...(pend[id]||{}),...patch};sync();if(ready)flush(id);else status('Wird gespeichert, sobald die Daten geladen sind')}
+async function flush(id){
+ if(busy[id]||!pend[id]||!store)return;busy[id]=1;const p=pend[id];status('Speichert …');let ok=true;
+ try{await store.write(id,p,{...(base[id]||{}),...p});base[id]={...(base[id]||{}),...p};exists[id]=true;
+  const q=pend[id];for(const k in p)if(q[k]===p[k])delete q[k];if(!Object.keys(q).length)delete pend[id]}
+ catch(e){ok=false}
+ busy[id]=0;sync();
+ if(!ok){status('Nicht gespeichert. Neuer Versuch gleich.');setTimeout(()=>flush(id),6000)}
+ else if(pend[id])flush(id);else if(!Object.keys(pend).length)status(store.label)}
+function go(){ready=true;status(store.label);Object.keys(pend).forEach(flush)}
+/* Zugang und Abgleich: Firebase-Projekt von Offseason, aber ein eigenes Konto. Der Zugangscode ist dessen Passwort und wird von Firebase geprüft, er steht nirgends im Code. Eigene Dokumente mit dem Präfix "sl-" unter data/users/<uid>. */
+const FBCFG={"apiKey":"AIzaSyD-vW5x50_XQIjdfuL8LQgGiPxreLKfxOA","authDomain":"offseason-d7bf8.firebaseapp.com","projectId":"offseason-d7bf8","storageBucket":"offseason-d7bf8.firebasestorage.app","messagingSenderId":"168818156317","appId":"1:168818156317:web:5e541725be996481d077f4"},PRE='sl-',WHO='strichliste@powernozl.example.com';let AUTH=null,stop=null;
+const lock=on=>{document.body.classList.toggle('lock',on);if(on){if(!$('login').open)$('login').showModal()}else $('login').close()};
+function signedIn(fs,u){stop?.();ready=false;base={};status('Lädt …');const col=fs.collection('data').doc('users').collection(u.uid),id=firebase.firestore.FieldPath.documentId();
+ store={label:'Synchronisiert',write:async(d,p)=>{col.doc(PRE+d).set(p,{merge:true}).catch(()=>status('Speichern abgelehnt. Gib den Code bitte neu ein.'))}}; // offline merkt sich Firestore den Eintrag selbst
+ const slow=setTimeout(()=>status('Keine Verbindung. Einträge werden später abgeglichen.'),10000);
+ stop=col.where(id,'>=',PRE).where(id,'<','sl.').onSnapshot({includeMetadataChanges:true},q=>{clearTimeout(slow);base={};q.forEach(d=>{const n=d.id.slice(PRE.length);if(isDoc(n))base[n]=d.data()});sync();
+  const first=!ready;if(first){page=pageOf(Math.max(T,0));go()}
+  status(q.metadata.fromCache?'Offline. Einträge werden später abgeglichen.':q.metadata.hasPendingWrites?'Speichert …':store.label);render()},()=>{clearTimeout(slow);ready=false;status('Kein Zugriff. Gib den Code bitte neu ein.')})}
+async function boot(){
+ if(!window.firebase){lock(true);return $('lgErr').textContent='Keine Verbindung. Öffne die App noch einmal mit Internet.'}
+ const app=firebase.initializeApp(FBCFG,'strichliste');AUTH=app.auth();const fs=app.firestore(); // eigener Name: unabhängig vom Offseason-Login
+ try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+ AUTH.onAuthStateChanged(u=>{if(u&&u.email===WHO){lock(false);signedIn(fs,u)}else{stop?.();stop=null;lock(true)}})}
+
+/* ---------- Rechnen ---------- */
+const now=()=>demo?P(1)-1:T,tier=r=>TIERS.filter(t=>r>=t[0]).length;
+function calc(k){const o={lv:[],run:0,best:0,clean:0,res:0,slip:0,open:[],trig:{}},end=now();
+ for(let i=0;i<=end;i++){const s=st(i,k);
+  if(s==='c'||s==='r'){o.run++;o.clean++;if(s==='r')o.res++;o.best=Math.max(o.best,o.run)}
+  else if(s==='s'){o.run=0;o.slip++}else if(i<end)o.open.push(i);
+  o.lv[i]=tier(o.run);if(s==='r'||s==='s')for(const t of get(i,k).t||[])if(TRIG.includes(t))o.trig[t]=(o.trig[t]||0)+1}
+ return o}
+
+/* ---------- Motivation ---------- */
+const all=()=>Object.fromEntries(KS.map(k=>[k,calc(k)])),rw=n=>cfg()['rw'+n];
+const plans=()=>(Array.isArray(view.cfg.plans)?view.cfg.plans:[]).filter(p=>p&&p.w&&p.d),tacs=()=>Array.isArray(view.cfg.tac)?view.cfg.tac:[];
+const Q={olson:['Olson u. a. 2022, Studie mit zehn kombinierten Strategien','https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/'],sec:['Studie zur App one sec, PNAS 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409'],wave:['Urge Surfing nach Marlatt, UC Irvine','https://ssihi.uci.edu/news-and-media/blog/urge-surfing-in-the-new-year-resolving-to-ride-the-waves-of-change'],lapse:['Witkiewitz und Marlatt 2005, Rückfallprävention','https://depts.washington.edu/abrc/mbrp/reprints/MBRPAlcoholSUDs2005.pdf'],tk:['Techniker Krankenkasse, Rückfall bei Sucht','https://www.tk.de/techniker/gesundheit-und-medizin/behandlungen-und-medizin/sucht/rueckfall-wenn-das-suchtgedaechtnis-dominiert-2016034'],plan:['Brockmeier u. a. 2025, Planning a digital detox','https://refubium.fu-berlin.de/handle/fub188/47855?show=full']};
+const TIPS=[
+{id:'push',c:'Handy umbauen',h:'Unwichtige Mitteilungen ausschalten',p:'Lass nur durch, was von echten Menschen direkt an dich geht. Jeder Hinweis weniger ist ein Auslöser weniger.',q:'olson',t:['Benachrichtigung']},
+{id:'grau',c:'Handy umbauen',h:'Bildschirm auf Graustufen stellen',p:'Ohne Farbe wirkt der Feed langweiliger. Du findest es in den Bedienungshilfen deines Geräts.',q:'olson',t:['Langeweile','Gewohnheit']},
+{id:'bett',c:'Handy umbauen',h:'Handy nachts aus dem Schlafzimmer',p:'Lade es im Flur oder in der Küche und nimm einen normalen Wecker. In der Studie schliefen die Teilnehmenden mit dem Strategiepaket auch besser.',q:'olson',t:['Müde','Im Bett']},
+{id:'brem',c:'Handy umbauen',h:'Eine Bremse vor die App setzen',p:'Eine kurze Pause mit der Frage „Wirklich öffnen?“ reicht oft: In einer Studie wurde die App danach in 36 % der Versuche wieder geschlossen. Zeitlimits oder Apps wie one sec machen das.',q:'sec',t:['Gewohnheit','Langeweile']},
+{id:'logo',c:'Handy umbauen',h:'Ausloggen und vom Startbildschirm löschen',p:'Wenn du jedes Mal suchen und dich anmelden musst, öffnest du die App seltener aus Reflex.',t:['Gewohnheit','Warten']},
+{id:'welle',c:'Wenn der Drang kommt',h:'Auf der Welle reiten',p:'Beobachte, wo du den Drang im Körper spürst, statt ihn wegzudrücken. Er steigt, erreicht den Höhepunkt und klingt ab. Jedes Nachgeben verstärkt ihn, jedes Aushalten übt.',q:'wave',t:['Stress']},
+{id:'halt',c:'Wenn der Drang kommt',h:'Kurz prüfen: Was fehlt mir gerade?',p:'Hunger, Ärger, Einsamkeit oder Müdigkeit fühlen sich oft wie Lust auf Scrollen an. Diese Kurzprüfung ist in Selbsthilfegruppen als HALT bekannt. Kümmere dich zuerst darum.',t:['Müde','Einsam','Stress']},
+{id:'laut',c:'Wenn der Drang kommt',h:'Den Zweck laut sagen',p:'„Ich öffne das jetzt, um …“ Fällt dir kein Ende für den Satz ein, leg das Handy wieder weg.',t:['Gewohnheit','Prokrastination']},
+{id:'fuenf',c:'Wenn der Drang kommt',h:'Erst fünf Minuten die Aufgabe',p:'Wenn du vor etwas flüchtest, fang mit fünf Minuten an. Danach darfst du neu entscheiden. Der Anfang ist meist das Schwerste.',t:['Prokrastination']},
+{id:'ersa',c:'Ersatz schaffen',h:'Etwas für die Hände bereitlegen',p:'Ein Buch auf dem Sofa, Kopfhörer an der Tür, ein Notizheft in der Tasche. Der Ersatz muss näher liegen als das Handy.',t:['Langeweile','Warten']},
+{id:'buch',c:'Ersatz schaffen',h:'Das Bett neu belegen',p:'Leg ein Buch oder ein Hörspiel ohne Bildschirm dorthin, wo sonst das Handy oder iPad liegt. Wenn du nicht schlafen kannst, steh kurz auf, statt zum Gerät zu greifen.',t:['Im Bett','Müde']},
+{id:'wart',c:'Ersatz schaffen',h:'Wartezeit absichtlich leer lassen',p:'An der Haltestelle oder in der Schlange: einmal nichts tun. So lernst du, dass Langeweile auszuhalten ist und vorbeigeht.',t:['Warten','Langeweile']},
+{id:'echt',c:'Ersatz schaffen',h:'Eine Person direkt anschreiben',p:'Wenn du Kontakt suchst, hol ihn dir ohne Feed: eine Nachricht, ein Anruf, eine Verabredung.',t:['Einsam']},
+{id:'plan',c:'Vorausplanen',h:'Einen Wenn-dann-Plan schreiben',p:'Verknüpfe eine Situation mit einer Handlung. Ehrlich dazu: In einer großen Studie mit Studierenden senkten solche Pläne allein die Handyzeit nicht messbar. Kombiniere sie mit einer Änderung am Handy.',q:'plan',t:['Gewohnheit','Stress']},
+{id:'verb',c:'Vorausplanen',h:'Jemanden einweihen',p:'Such dir eine Vertrauensperson, der du bei starkem Drang schreiben kannst. Die Suchthilfe empfiehlt, den Kontakt vorher griffbereit zu notieren.',q:'tk',t:['Einsam','Stress']},
+{id:'risk',c:'Vorausplanen',h:'Deine Risikomomente kennen',p:'Trag bei jedem Drang den Auslöser ein. Nach ein paar Wochen siehst du dein Muster und kannst genau dort ansetzen. Auch gute Laune kann ein Auslöser sein, etwa als „Belohnung“.',q:'tk',t:[]},
+{id:'ausr',c:'Wenn es nicht geklappt hat',h:'Ausrutscher ist kein Neuanfang bei null',p:'Wer einen Ausrutscher als Fehler sieht, aus dem man lernt, findet eher zum Ziel zurück. Wer ihn als Beweis fürs eigene Versagen sieht, macht eher weiter.',q:'lapse',t:[]},
+{id:'egal',c:'Wenn es nicht geklappt hat',h:'Der Falle „Jetzt ist es auch egal“ entgehen',p:'Zehn Minuten sind zehn Minuten, kein verlorener Tag. Schließ die App, trag es ehrlich ein und mach mit dem Tag weiter.',q:'lapse',t:['Stress']},
+{id:'lern',c:'Wenn es nicht geklappt hat',h:'Drei kurze Fragen stellen',p:'Was war kurz davor? Was habe ich gebraucht? Was ändere ich bis morgen? Eine kleine Änderung reicht.',t:[]}];
+const src=t=>t.q?`Quelle: <a href="${Q[t.q][1]}" target="_blank" rel="noopener">${Q[t.q][0]}</a>`:'Erfahrungstipp, ohne eigene Studie';
+let tipOff=0;
+function drawTip(A){const sum={};for(const k of KS)for(const t in A[k].trig)sum[t]=(sum[t]||0)+A[k].trig[t];const top=Object.entries(sum).sort((a,b)=>b[1]-a[1])[0]?.[0];
+ const n=Math.abs(T)+tipOff,fit=top?TIPS.filter(t=>t.t.includes(top)):[],own=fit.length&&n%2===0,L=own?fit:TIPS,t=L[(own?n/2:n)%L.length],on=tacs().includes(t.id);
+ $('tip').innerHTML=`<span>${own?'Passt zu deinem häufigsten Auslöser: '+top:'Tipp des Tages'}</span><h2>${t.h}</h2><p>${t.p}</p><p class="src">${src(t)}</p><div class="row"><button class="b" id="tipT" data-tac="${t.id}" aria-pressed="${on}">${on?'Übernommen':'Das probiere ich'}</button><button class="b alt" id="tipN">Nächster Tipp</button></div>`}
+function tac(id){if(demo)return toast('Im Beispieljahr kannst du nichts ändern.');if(!ready)return toast('Einen Moment, deine Daten laden noch.');const l=tacs(),on=l.includes(id);put('cfg',{tac:on?l.filter(x=>x!==id):[...l,id]});render();toast(on?'Entfernt':'Übernommen. Du siehst es bei „Drang gerade?“ wieder.')}
+function badges(A){const o=KS.map(k=>A[k]),sum=f=>o.reduce((a,x)=>a+x[f],0),max=f=>Math.max(...o.map(x=>x[f]));let full=0,cb=0;
+ for(let i=0;i<N;i++){if(KS.every(k=>'cr'.includes(st(i,k)||'-')))full++}
+ for(const k of KS){let s=0,r=0;for(let i=0;i<N;i++){const x=st(i,k);if(x==='s'){s=1;r=0}else if(x&&s)cb=Math.max(cb,++r)}}
+ return[['Erster Schritt','Ein geschaffter Tag',sum('clean'),1],['Volles Haus','Alle Skalen an einem Tag',full,1],['Perfekte Woche','7 Tage mit allen Skalen',full,7],['Wellenreiter','10-mal widerstanden',sum('res'),10],['Sturmfest','50-mal widerstanden',sum('res'),50],['Ehrlich','Einen Tag eingetragen, der nicht geklappt hat',sum('slip'),1],['Comeback','7 Tage Serie nach einem Neustart',cb,7],['Gute Nacht','7 Tage Serie bei Skala 4',A.d.best,7],['Tiefschlaf','30 Tage Serie bei Skala 4',A.d.best,30],['Hundert','100 geschaffte Tage auf einer Skala',max('clean'),100],['Mit Plan','3 Wenn-dann-Pläne',plans().length,3]].map(([h,p,n,g])=>({h,p,n:Math.min(n,g),g}))}
+function drawMore(c,A){const B=badges(A);$('badH').textContent=`${B.filter(b=>b.n>=b.g).length} von ${B.length} Abzeichen`;
+ $('bad').innerHTML=B.map(b=>`<div class="${b.n>=b.g?'ok':''}"><i style="--p:${b.n/b.g*100}%">${b.n>=b.g?'✓':b.n+'/'+b.g}</i><span><b>${b.h}</b>${b.p}</span></div>`).join('');
+ $('plans').innerHTML=plans().map((p,n)=>`<li><span>Wenn ${esc(p.w)}, <b>dann ${esc(p.d)}</b></span><button class="b" data-del="${n}" aria-label="Plan löschen">Löschen</button></li>`).join('');
+ const on=tacs();for(const t of TIPS){const b=$('tb-'+t.id),y=on.includes(t.id);b.textContent=y?'Übernommen':'Das probiere ich';b.setAttribute('aria-pressed',y);$('te-'+t.id).textContent=y?'übernommen':''}}
+$('tips').innerHTML=[...new Set(TIPS.map(t=>t.c))].map(c=>`<h3 class="cat">${c}</h3>`+TIPS.filter(t=>t.c===c).map(t=>`<details><summary>${t.h}<em id="te-${t.id}"></em></summary><p>${t.p}</p><p class="src">${src(t)}</p><button class="b" id="tb-${t.id}" data-tac="${t.id}"></button></details>`).join('')).join('');
+$('pAdd').onclick=()=>{if(demo)return toast('Im Beispieljahr kannst du nichts ändern.');const w=$('pW').value.trim().replace(/^wenn\s+/i,''),d=$('pD').value.trim().replace(/^dann\s+/i,'').replace(/\.$/,'');if(!w||!d)return toast('Füll bitte beide Felder aus.');if(!ready)return toast('Einen Moment, deine Daten laden noch.');put('cfg',{plans:[...plans(),{w,d}]});$('pW').value=$('pD').value='';render();toast('Plan gespeichert')};
+
+/* ---------- Ändern ---------- */
+function change(list,msg){ // [tag, feld, wert]
+ if(demo){toast('Im Beispieljahr kannst du nichts ändern.');return}
+ const was=all(),before=Object.fromEntries(KS.map(k=>[k,was[k].run])),had=badges(was).filter(b=>b.n>=b.g).map(b=>b.h),undo=list.map(([i,k])=>[i,k,get(i,k)]),by={};
+ for(const[i,k,v]of list){const[m,f]=key(i,k);(by[m]??={})[f]=v}
+ for(const m in by)put(m,by[m]);render();
+ if(msg){const nb=badges(all()).filter(b=>b.n>=b.g&&!had.includes(b.h)).map(b=>b.h);if(nb.length)msg+='. Neues Abzeichen: '+nb.join(', ');toast(msg,()=>{change(undo);toast('Rückgängig gemacht')});
+  for(const k of KS){const r=calc(k).run,t=TIERS.find(t=>r>=t[0]&&before[k]<t[0]);if(t&&list.some(x=>x[1]===k)){party(k,t);break}}}}
+function mark(i,k,s){const cur=st(i,k),v=cur===s?null:{s,t:get(i,k)?.t||[]},l=[[i,k,v]];
+ if(v&&s==='s'&&APPS.includes(k)&&'pd'.includes(fr(i)||'-'))l.push([i,'f',{s:'x'}]);
+ const nm=cfg()[k+'name'];
+ change(l,!v?'Eintrag entfernt':s==='c'?nm+': geschafft':s==='r'?nm+': widerstanden, zählt als geschafft':nm+': '+cfg()[k+'w']+' notiert');
+ return v}
+function free(i,s){const l=[[i,'f',s?{s}:null]];if(s==='d')for(const k of APPS)if(!st(i,k))l.push([i,k,{s:'c',t:[]}]);
+ change(l,!s?'Freier Tag entfernt':s==='p'?'Freier Tag geplant: '+short(i):s==='d'?'Freier Tag geschafft':'Notiert. Der nächste freie Tag kommt.')}
+let toH,undoF;function toast(t,u){$('toT').textContent=t;undoF=u;$('toU').hidden=!u;$('toast').hidden=false;
+ const open=[...document.querySelectorAll('dialog[open]')].pop();(open||document.body).append($('toast'));clearTimeout(toH);toH=setTimeout(()=>$('toast').hidden=true,5000)}
+$('toU').onclick=()=>{$('toast').hidden=true;undoF?.()};
+function party(k,t){$('paT').textContent=t[1];$('paT').style.color=`var(--l${tier(t[0])})`;$('paP').textContent=`${cfg()[k+'name']}: ${tage(t[0])} am Stück. Ab jetzt trägt deine Serie eine neue Farbe.${rw(tier(t[0])-1)?' Deine Belohnung: '+rw(tier(t[0])-1):''}`;$('party').showModal()}
+$('paX').onclick=()=>$('party').close();
+
+/* ---------- Anzeigen ---------- */
+const seg=(i,k,p)=>`<div class="seg">${[['c','Geschafft'],['r','Widerstanden'],['s',cfg()[k+'w']]].map(([s,l])=>`<button id="${p}-${k}-${s}" data-i="${i}" data-k="${k}" data-s="${s}" aria-pressed="${st(i,k)===s}" ${i<0||i>=N?'disabled':''}>${l}</button>`).join('')}</div>`;
+const chips=(i,k)=>'rs'.includes(st(i,k)||'-')?`<div class="chips" aria-label="Auslöser"><span class="fl" style="width:100%;margin:0">Was war der Auslöser?</span>${TRIG.map((t,n)=>`<button id="tr-${k}-${n}" data-tr="${n}" data-i="${i}" data-k="${k}" aria-pressed="${(get(i,k).t||[]).includes(t)}">${t}</button>`).join('')}</div>`:'';
+function drawToday(c,A){const i=now(),pre=i<0,post=false,none=!demo&&KS.every(k=>!A[k].clean&&!A[k].slip),op=[...new Set(KS.flatMap(k=>A[k].open))].sort((x,y)=>x-y),f=pre||post?'':fr(i);
+ const head=pre?`Start in ${tage(-i)}, am ${fmt(0,{day:'numeric',month:'long'})}`:long(i);
+ $('today').innerHTML=`<div class="top"><h2>${head}</h2><div class="row">${op.length?`<button class="b" id="fill" data-first="${op[0]}">${tage(op.length)} nachtragen</button>`:''}${none?'<button class="b" id="demoGo">Beispieljahr ansehen</button>':''}<button class="b main" id="urGo">Drang gerade?</button></div></div>
+ <div class="tri">${KS.map(k=>{const o=A[k],lv=tier(o.run),nx=TIERS[lv],pv=lv?TIERS[lv-1][0]:0,col=o.run?`var(--l${lv})`:'var(--dim)';
+  return`<div><div><button class="nm" data-ed="${k}name" id="tn-${k}">${esc(c[k+'name'])}</button><div class="big" ><b style="color:${col}">${o.run}</b><span>${o.run===1?'Tag':'Tage'} am Stück</span></div>
+  <div class="bar"><i style="width:${nx?(o.run-pv)/(nx[0]-pv)*100:100}%;background:var(--l${Math.min(lv+1,5)})"></i></div><p class="nx dim">${nx?`Noch ${tage(nx[0]-o.run)} bis ${nx[1]}${c['rw'+lv]?'. Dann: '+esc(c['rw'+lv]):''}`:'Alle Stufen erreicht'}</p></div>${seg(i,k,'to')}</div>`}).join('')}</div>
+ ${pre||post?'':`<div class="row" id="pled"><span>${get(i,'v')?'Vorsatz steht: Heute halte ich mich an meine Ziele.':'Nur heute zählt. Nimmst du es dir für heute vor?'}</span><button class="b ${get(i,'v')?'':'main'}" id="vow" aria-pressed="${!!get(i,'v')}">${get(i,'v')?'Zurücknehmen':'Ja, für heute'}</button></div>${c.showf==='nein'?'':`<div class="row" id="freeRow"><span>${f==='d'?'Heute ganz ohne Social Media. Stark.':f==='p'?'Heute ist ein geplanter freier Tag.':f==='x'?'Freier Tag nicht geklappt. Neuer Versuch, neuer Tag.':'Heute komplett ohne Social Media?'}</span><span class="row"><button class="b ${f==='d'?'on':''}" id="fr-d" data-f="d" data-i="${i}" aria-pressed="${f==='d'}">Freier Tag geschafft</button>${f==='p'?`<button class="b" id="fr-x" data-f="x" data-i="${i}">Nicht geklappt</button>`:''}</span></div>`}`}`}
+let built='';
+function build(){const sig=Y0+':'+page;if(sig===built)return;built=sig;const a=P(page),z=P(page+1),o0=wd(a),cols=Math.ceil((o0+z-a)/7),n2=cols-27;
+ const w=x=>`<div class="wd ${x}" aria-hidden="true"><i></i>${['Mo','','Mi','','Fr','','So'].map(t=>`<span>${t}</span>`).join('')}</div>`;
+ for(const k of KS){const h=['',''],put=(c,f)=>{h[c<27?0:1]+=f((c<27?c:c-27)+1)};let last=-9;
+  for(let i=a;i<z;i++){const c=Math.floor((i-a+o0)/7),d=date(i);
+   if(d.getUTCDate()===1||i===a){const x=i===a||wd(i)===0?c:Math.min(c+1,cols-1);if(i===a&&d.getUTCDate()>14);else if(x-last>2){put(x,g=>`<u style="grid-column:${g}">${MON[d.getUTCMonth()]}</u>`);last=x}}
+   put(c,g=>`<button class="d" tabindex="-1" id="d-${k}-${i}" data-d="${i}" style="grid-area:${wd(i)+2}/${g}"></button>`)}
+  $('yr-'+k).innerHTML=`<div class="yh"><button class="nm" data-ed="${k}name" id="yn-${k}"></button><span id="yc-${k}"></span></div><p class="goal" id="yg-${k}"></p><div class="map" style="--n:${n2}">${w('')}<div class="g g1">${h[0]}</div>${w('w2')}<div class="g g2">${h[1]}</div></div><div class="mil" id="ym-${k}"></div>
+ <div class="key"><span><i style="background:var(--l0)"></i>1 bis 6 Tage</span><span><i style="background:var(--res)"></i>Widerstanden</span><span><i style="background:var(--slip);border-radius:3px"></i><span id="yw-${k}"></span></span><span><i style="background:var(--open)"></i>Noch offen</span>${k==='d'?'':'<span class="fkey"><i style="box-shadow:inset 0 0 0 2px var(--free)"></i>Freier Tag</span>'}</div><div class="facts" id="yf-${k}"></div>`}
+ const f=i=>fmt(i,{day:'numeric',month:'short',year:'numeric'});$('navT').textContent=f(a)+' bis '+f(z-1);$('pgP').disabled=page<=0;$('pgN').disabled=P(page+1)>=N}
+const WORD={c:'geschafft',r:'widerstanden','':'offen'};
+function drawYear(k,c,o){const end=now(),pa=P(page),pz=P(page+1);$('yw-'+k).textContent=c[k+'w'];$('yn-'+k).textContent=c[k+'name'];$('yc-'+k).textContent=(o.clean===1?'1 geschaffter Tag':o.clean+' geschaffte Tage');
+ $('yg-'+k).textContent=c[k+'goal']?'Ziel: '+c[k+'goal']:'';$('yg-'+k).hidden=!c[k+'goal'];
+ for(let i=pa;i<pz;i++){const s=st(i,k),f=k==='d'||c.showf==='nein'?'':fr(i),e=$(`d-${k}-${i}`);let x='d';
+  if(i<=end)x+=s==='c'?' c'+o.lv[i]:s?' '+s:' o';if(f==='p')x+=' p';if(f==='d')x+=' f';if(i===T&&!demo)x+=' t';
+  if(e.className!==x)e.className=x;const l=short(i)+(i<=end?': '+(s==='s'?c[k+'w']:WORD[s]):'')+(f==='p'?', freier Tag geplant':f==='d'?', freier Tag':'');if(e.title!==l){e.title=l;e.setAttribute('aria-label',l)}}
+ $(`d-${k}-${Math.min(Math.max(end,pa),pz-1)}`).tabIndex=0;
+ $('ym-'+k).innerHTML=TIERS.map(([n,l],j)=>`<div class="${o.best>=n?'ok':''}"><i style="background:var(--l${j+1})"></i><b>${l}</b>${o.best>=n?'erreicht':'ab '+tage(n)}</div>`).join('');
+ const min=Math.max(0,+c[k+'min']||0)*o.clean,tr=Object.entries(o.trig).sort((a,b)=>b[1]-a[1])[0],lg=o.clean+o.slip;
+ $('yf-'+k).innerHTML=lg?`<span><b>${o.best}</b>längste Serie</span><span><b>${o.res}</b>mal widerstanden</span><span><b>${o.slip}</b>${c[k+'w']==='Rückfall'?(o.slip===1?'Rückfall':'Rückfälle'):(o.slip===1?'Ausnahme':'Ausnahmen')}</span><span><b>${Math.round(o.clean/lg*100)} %</b>der Tage geschafft</span>${min?`<span><b>${min<60?min+' Min.':Math.round(min/60)+' Std.'}</b>gewonnen</span>`:''}${tr?`<span><b>${tr[0]}</b>häufigster Auslöser</span>`:''}`:''}
+function drawFree(){let d=0,p=[];for(let i=0;i<N;i++){const f=fr(i);if(f==='d')d++;if(f==='p'&&(i>=T||demo))p.push(i)}
+ $('freeH').textContent=d?`${d} Social-Media-${d===1?'freier Tag':'freie Tage'} geschafft`:'Social-Media-freie Tage';
+ $('list').innerHTML=p.length?p.slice(0,8).map(i=>`<button data-d="${i}">${short(i)}</button>`).join('')+(p.length>8?`<span class="dim" style="align-self:center">und ${p.length-8} weitere</span>`:''):'<span class="dim">Noch nichts geplant.</span>';$('fClr').hidden=!p.some(i=>i>T)}
+let cur=null;
+function drawDay(){if(cur===null)return;const i=cur,c=cfg(),f=fr(i),fut=i>T;$('dayT').textContent=long(i);$('prev').disabled=i<=0;$('next').disabled=i>=N-1;
+ const slip=!fut&&KS.filter(k=>st(i,k)==='s');let h='';
+ if(slip&&slip.length)h+=`<p>${slip.map(k=>{const n=calc(k).clean;return!n?`${esc(c[k+'name'])}: Ehrlich eingetragen, das zählt.`:`${esc(c[k+'name'])}: Deine ${n===1?'1 geschaffter Tag bleibt':n+' geschafften Tage bleiben'}.`}).join(' ')} Nur die Serie beginnt neu, der nächste geschaffte Tag ist Tag 1.</p>`;
+ if(!fut)h+=KS.map(k=>`<div class="blk"><div class="nm">${esc(c[k+'name'])}</div>${seg(i,k,'da')}${chips(i,k)}</div>`).join('');
+ if(c.showf!=='nein')h+=`<div class="blk"><div class="nm">Social-Media-freier Tag</div><div class="row">${fut?`<button class="b" id="df-p" data-f="${f==='p'?'':'p'}" data-i="${i}">${f==='p'?'Planung entfernen':'Diesen Tag planen'}</button>`:`<button class="b ${f==='d'?'main':''}" id="df-d" data-f="${f==='d'?'':'d'}" data-i="${i}" aria-pressed="${f==='d'}">Geschafft</button>${f==='p'?`<button class="b" id="df-x" data-f="x" data-i="${i}">Nicht geklappt</button>`:''}`}</div></div>`;
+ const op=KS.flatMap(k=>calc(k).open).filter(x=>x!==i).sort((x,y)=>x-y)[0];
+ if(op!==undefined&&!fut)h+=`<div class="blk"><button class="b" id="nxo" data-go="${op}">Weiter zu ${short(op)} (offen)</button></div>`;
+ $('dayB').innerHTML=h}
+function render(){const id=document.activeElement?.id,c=cfg();if(P(page)>=N)page=0;build();$('free').hidden=c.showf==='nein';document.querySelectorAll('.fkey').forEach(e=>e.hidden=c.showf==='nein');$('fDate').min=iso(Math.max(0,T));$('fDate').max=iso(N-1);const A=all();
+ $('title').textContent=c.title;$('demoBar').hidden=!demo;drawToday(c,A);drawTip(A);drawMore(c,A);for(const k of KS)drawYear(k,c,A[k]);drawFree();if($('day').open)drawDay();
+ $('whyT').textContent=c.why||'Schreib hier deinen Grund auf. Du siehst ihn wieder, wenn du auf „Drang gerade?“ tippst.';$('whyT').className=c.why?'':'dim';
+ if(!document.activeElement||document.activeElement===document.body||document.activeElement.tagName==='DIALOG')$(id)?.focus({preventScroll:true})}
+function openDay(i){if(demo)return toast('Im Beispieljahr kannst du nichts ändern.');cur=i;drawDay();if(!$('day').open)$('day').showModal()}
+
+/* ---------- Bedienung ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,i=+d.i;
+ if(d.ed)return openSet(d.ed);if(d.d)return openDay(+d.d);if(d.first)return openDay(+d.first);if(d.go)return openDay(+d.go);
+ if(d.tr){const v=get(i,d.k),t=TRIG[d.tr],l=v.t||[];return change([[i,d.k,{s:v.s,t:l.includes(t)?l.filter(x=>x!==t):[...l,t]}]])}
+ if(d.s){const v=mark(i,d.k,d.s);if(v&&d.s==='s'&&!$('day').open&&!demo)openDay(i);return}
+ if('f'in d)return free(i,b.id==='fr-d'&&fr(i)==='d'?'':d.f);
+ if(b.id==='urGo')return urge();if(b.id==='vow')return change([[T,'v',get(T,'v')?null:{s:'v'}]],get(T,'v')?'Vorsatz zurückgenommen':'Vorsatz für heute steht');if(b.id==='tipN'){tipOff++;return drawTip(all())}if(d.tac)return tac(d.tac);if(d.del){if(demo)return toast('Im Beispieljahr kannst du nichts ändern.');put('cfg',{plans:plans().filter((_,n)=>n!==+d.del)});return render()}if(b.id==='demoGo')return demoOn()});
+document.addEventListener('keydown',e=>{const d=e.target.dataset?.d;if(!e.target.classList?.contains('d'))return;const s={ArrowUp:-1,ArrowDown:1,ArrowLeft:-7,ArrowRight:7}[e.key],n=+d+s;if(s&&n>=P(page)&&n<P(page+1)){e.preventDefault();$(e.target.id.replace(/\d+$/,n)).focus()}});
+$('prev').onclick=()=>openDay(cur-1);$('next').onclick=()=>openDay(cur+1);$('dayX').onclick=()=>$('day').close();
+for(const q of document.querySelectorAll('dialog'))q.addEventListener('click',e=>{if(e.target===q&&q.id!=='login'){const r=q.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)q.close()}});
+$('fAdd').onclick=()=>{const v=$('fDate').value,i=v?Math.round((Date.parse(v+'T00:00:00Z')-Y0)/DAY):-1;if(!(i>=0&&i<N))return toast('Wähle einen Tag ab heute.');if(i<T)return openDay(i);free(i,'p')};
+$('fSer').onclick=()=>{const v=$('fEvery').value,l=[];for(let i=Math.max(0,T+1);i<Math.min(N,T+366);i++)if(!fr(i)&&(v==='m'?date(i).getUTCDate()===1:wd(i)===+v))l.push([i,'f',{s:'p'}]);l.length?change(l,(l.length===1?'1 freier Tag':l.length+' freie Tage')+' geplant'):toast('Die sind schon alle geplant.')};
+$('fClr').onclick=()=>{const l=[];for(let i=Math.max(0,T+1);i<N;i++)if(fr(i)==='p')l.push([i,'f',null]);if(l.length)change(l,'Planung entfernt')};
+
+/* Drang-Timer */
+let end=0,tick,ideas=[],ideaN=0;const idea=()=>{$('urI').textContent=ideas.length?ideas[ideaN%ideas.length]:'';$('urN').hidden=ideas.length<2};$('urN').onclick=()=>{ideaN++;idea()};
+function urge(){const c=cfg(),id=c.ideas.split('\n').map(s=>s.trim()).filter(Boolean);
+ $('urW').textContent=c.why;$('urW').hidden=!c.why;ideas=[...plans().map(p=>'Wenn '+p.w+', dann '+p.d+'.'),...TIPS.filter(t=>tacs().includes(t.id)).map(t=>t.h),...id];ideaN=0;idea();
+ $('urB').innerHTML=KS.map(k=>`<button class="b main" data-u="${k}">${esc(c[k+'name'])}</button>`).join('');end=Date.now()+6e5;$('urge').showModal();clearInterval(tick);tick=setInterval(beat,500);beat()}
+function beat(){const l=Math.max(0,Math.ceil((end-Date.now())/1000));$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('arc').setAttribute('stroke-dasharray',l/6+' 100');$('arc').style.opacity=l?1:0;$('urA').textContent=l?((600-l)%10<4?'Einatmen …':'Langsam ausatmen …'):'';$('urT').textContent=l?'Warte zehn Minuten':'Zehn Minuten geschafft'}
+$('urB').onclick=e=>{const k=e.target.dataset.u;if(!k)return;$('urge').close();if(demo)return;if(T<0)return toast('Stark. Ab dem Starttag zählt das in deiner Liste.');
+ const s=st(T,k);if(s==='s')toast('Stark. Der Eintrag von heute bleibt trotzdem stehen.');else if(s==='r')toast('Schon wieder widerstanden. Stark.');else mark(T,k,'r')};
+$('urX').onclick=()=>$('urge').close();$('urge').addEventListener('close',()=>clearInterval(tick));
+
+/* Bearbeiten */
+let saveH,draft={};F=Object.keys(DEF);
+function openSet(f){if(demo)return toast('Im Beispieljahr kannst du nichts ändern.');if(!ready)return toast('Einen Moment, deine Daten laden noch.');const c=cfg();for(const k of F)$('s-'+k).value=c[k];$('bkMsg').textContent='';$('cMsg').textContent=$('cOld').value=$('cNew').value='';$('set').showModal();if(f){$('s-'+f).focus();$('s-'+f).select()}}
+const saveSet=()=>{clearTimeout(saveH);if(Object.keys(draft).length){put('cfg',draft);draft={};render()}};
+for(const k of F)$('s-'+k).addEventListener('input',e=>{draft[k]=e.target.value;clearTimeout(saveH);saveH=setTimeout(saveSet,500)});
+$('openSet').onclick=()=>openSet();$('whyE').onclick=()=>openSet('why');$('setX').onclick=()=>$('set').close();$('set').addEventListener('close',saveSet);
+const backup=()=>{saveSet();return JSON.stringify({app:KEY,data:view})};
+$('bkCopy').onclick=async()=>{const t=backup();try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='Kopiert.'}catch(e){$('s-imp').value=t;$('s-imp').select();$('bkMsg').textContent='Markiert, bitte selbst kopieren.'}};
+$('bkSave').onclick=async()=>{const t=backup(),n='strichliste-backup.json';try{const f=new File([t],n,{type:'application/json'});if(navigator.canShare?.({files:[f]})&&/iPad|iPhone|Macintosh|Android/.test(navigator.userAgent)&&navigator.maxTouchPoints)await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}$('bkMsg').textContent='Gesichert.'}catch(e){$('bkMsg').textContent='Datei ging nicht. Nimm „Backup kopieren“.'}};
+$('bkLoad').onclick=()=>{let d;try{const j=JSON.parse($('s-imp').value);if(j.app!==KEY)throw 0;d=j.data}catch(e){return $('bkMsg').textContent='Das ist kein Backup dieser App.'}
+ draft={};for(const id of new Set([...Object.keys(view),...Object.keys(d||{})].filter(isDoc))){const p={};for(const k in view[id])p[k]=null;Object.assign(p,d[id]||{});if(Object.keys(p).length)put(id,p)}render();const c=cfg();for(const k of F)$('s-'+k).value=c[k];$('s-imp').value='';$('bkMsg').textContent='Backup geladen.'};
+
+/* Zugangscode */
+const AERR={'auth/weak-password':'Der Code braucht mindestens 8 Zeichen.','auth/email-already-in-use':'Es gibt schon einen Code. Tippe auf „Zurück“ und gib ihn ein.','auth/invalid-credential':'Der Code stimmt nicht.','auth/invalid-login-credentials':'Der Code stimmt nicht.','auth/wrong-password':'Der Code stimmt nicht.','auth/user-not-found':'Es gibt noch keinen Code. Leg zuerst einen fest.','auth/network-request-failed':'Keine Verbindung. Versuch es mit Internet noch einmal.','auth/too-many-requests':'Zu viele Versuche. Warte bitte ein paar Minuten.'};
+const aerr=x=>AERR[x?.code]||'Das hat nicht geklappt. Versuch es noch einmal.';let first=false;
+$('lgNew').onclick=()=>{first=!first;$('lgT').textContent=first?'Code festlegen':'Zugangscode';$('lgI').textContent=first?'Mindestens 8 Zeichen, nicht leicht zu erraten. Speichere ihn dir ab: Er lässt sich nicht per E-Mail zurücksetzen.':'Gib deinen Code ein. Das Gerät merkt ihn sich danach.';$('lgP2').hidden=!first;$('lgP').autocomplete=first?'new-password':'current-password';$('lgIn').textContent=first?'Code speichern':'Öffnen';$('lgNew').textContent=first?'Zurück':'Erstes Mal: Code festlegen';$('lgErr').textContent=''};
+$('lgF').onsubmit=async e=>{e.preventDefault();const c=$('lgP').value,er=$('lgErr');if(!AUTH)return;if(!c)return er.textContent='Gib bitte einen Code ein.';
+ if(first&&c.length<8)return er.textContent=AERR['auth/weak-password'];if(first&&c!==$('lgP2').value)return er.textContent='Die beiden Codes sind verschieden.';
+ er.textContent='Einen Moment …';try{await(first?AUTH.createUserWithEmailAndPassword(WHO,c):AUTH.signInWithEmailAndPassword(WHO,c));$('lgP').value=$('lgP2').value=er.textContent='';if(first)$('lgNew').click()}catch(x){er.textContent=aerr(x)}};
+$('login').addEventListener('cancel',e=>e.preventDefault());$('login').addEventListener('close',()=>{if(document.body.classList.contains('lock'))$('login').showModal()});
+$('acB').onclick=async()=>{$('set').close();await AUTH.signOut();location.reload()};
+$('cSet').onclick=async()=>{const o=$('cOld').value,n=$('cNew').value,m=$('cMsg');if(n.length<8)return m.textContent=AERR['auth/weak-password'];m.textContent='Einen Moment …';try{await AUTH.signInWithEmailAndPassword(WHO,o);await AUTH.currentUser.updatePassword(n);$('cOld').value=$('cNew').value='';m.textContent='Code geändert. Andere Geräte fragen beim nächsten Mal nach dem neuen Code.'}catch(x){m.textContent=aerr(x)}};
+
+/* Installieren */
+let askInst=null;const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const showInst=t=>{let h=false;try{h=localStorage.getItem(KEY+':inst')}catch(e){}if(isApp||h)return;$('instT').textContent=t;$('instB').hidden=!askInst;$('inst').hidden=false};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInst=e;showInst('Leg die Strichliste als App auf deinen Startbildschirm.')});
+$('instB').onclick=async()=>{askInst?.prompt();await askInst?.userChoice;$('inst').hidden=true};
+$('instX').onclick=()=>{try{localStorage.setItem(KEY+':inst','1')}catch(e){}$('inst').hidden=true};
+if(/iPad|iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))showInst('Als App installieren: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“.');
+
+/* Neue Version */
+const APPV='20261231-1';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const verCheck=async()=>{try{const r=await fetch('version.txt',{cache:'no-store'});if(r.ok){const v=(await r.text()).trim();$('upd').hidden=!v||v===APPV}}catch(e){}};
+$('upd').onclick=()=>{saveSet();location.reload()};setTimeout(verCheck,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
+
+/* Beispieljahr */
+function demoOn(){page=0;demo={a:[],b:[],c:[],d:[],f:[],v:[]};for(let i=0;i<P(1);i++){const h=(i*7919+13)%97;demo.a[i]={s:h<6?'r':'c',t:h<4?['Langeweile']:[]};demo.b[i]={s:[9,10,52,170].includes(i)?'s':h>89?'r':'c',t:h>89?['Müde']:[]};demo.c[i]={s:[30,31,75,120,200,290].includes(i)?'s':h>84?'r':'c',t:h>84?['Gewohnheit']:[]};demo.d[i]={s:[20,140].includes(i)?'s':h%11===3?'r':'c',t:h%11===3?['Im Bett']:[]};if(wd(i)===6&&i%4!==0)demo.f[i]={s:'d'}}render();scrollTo(0,0)}
+$('pgP').onclick=()=>{page=Math.max(0,page-1);render()};$('pgN').onclick=()=>{if(P(page+1)<N)page++;render()};
+$('demoEnd').onclick=()=>{demo=null;render();scrollTo(0,0)};
+
+page=pageOf(Math.max(T,0));render();document.addEventListener('DOMContentLoaded',boot);
+const newDay=()=>{const n=tIdx();if(n!==T){sync();page=pageOf(Math.max(T,0));render()}};setInterval(newDay,30000);document.addEventListener('visibilitychange',newDay);
+}
+</script>
+</body>
+</html>
